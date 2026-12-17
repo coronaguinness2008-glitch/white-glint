@@ -1,0 +1,310 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('scene'), body=document.body, menu=$('settingsPanel');
+const params=new URLSearchParams(location.search);
+window.shotID=['','studio','rear','straight','braking','sector3'].indexOf(params.get('shot')||'');
+if(shotID<0)window.shotID=0;
+window.shotSamples=Math.max(1,Math.min(16,Number(params.get('samples'))||2));
+window.startStudio=params.get('mode')==='studio';
+let audio,processor,volume,active=false,studio=false,hidden=false,paused=false,quality=true;
+let holdMenu=false;
+let cam=0,light=0,pace=false,tilt=false,tiltSteer=0,zero=null,wake=null,toastHandle;
+let touch=params.get('touch')==='1'||(params.get('touch')!=='0'&&matchMedia('(pointer:coarse)').matches);
+let points=[],lastPad=[],lastTime=0;
+const keys=new Set(), fingers=new Map();
+const input={gas:0,brake:0,steer:0,hand:false};
+const label=(id,s)=>{if($(id).textContent!==String(s))$(id).textContent=s;};
+const icon=(id,key)=>$(id).querySelector('use').setAttribute('href','#'+key);
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
+const names=['Chase','Hood','Bumper','Trackside','Orbit'];
+const views=['Front','Front ¾','Rear','Rear ¾','Orbit'];
+const weather=['Crisp morning','Golden hour','Overcast wet'];
+function toast(s){
+  if(shotID)return;
+  clearTimeout(toastHandle);
+  label('status',s);
+  $('status').classList.add('visible');
+  toastHandle=setTimeout(()=>$('status').classList.remove('visible'),1450);
+}
+function showTouch(){
+  body.classList.toggle('touch',touch);
+  $('touch').lastElementChild.textContent=touch?'On':'Off';
+}
+showTouch();
+function loadStep(s,w){
+  label('loadState',s);
+  document.querySelector('#loading .line i').style.width=w+'%';
+}
+function failure(s){
+  $('loading').classList.remove('done');
+  loadStep(s,100);
+}
+const supported=window.isSecureContext&&!!navigator.gpu;
+if(!supported)failure('WebGPU is unavailable. Open this page in a current version of Chrome over HTTPS or localhost.');
+window.Module={
+  canvas,
+  setStatus(s){
+    if(!navigator.gpu)return;
+    const match=s.match(/(\d+)\s*\/\s*(\d+)/);
+    if(match)loadStep('Loading car and circuit',5+Math.min(1,+match[1]/+match[2])*67);
+  },
+  onRuntimeInitialized(){loadStep('Preparing WebGPU and lighting',79);},
+  onAbort(){failure('The renderer could not start. Please check WebGPU support and reload.');},
+  printErr(s){
+    if(/^WebGPU:|^Device lost:|^Adapter:/.test(s))failure('WebGPU could not complete this scene. '+s.slice(0,195));
+    console.error(s);
+  }
+};
+window.reveal=()=>{
+  if(active)return;
+  active=true;
+  $('loading').classList.add('done');
+};
+function command(id,a=0,b=0){
+  if(!window.running||!Module._command)return;
+  if(id===1||id===5||id===20)resetInput();
+  Module._command(id,a,b);
+  if(id===2)toast(studio?views[(cam+1)%5]:names[(cam+1)%5]);
+  if(id===3)toast(weather[(light+1)%3]);
+  if(id===4)toast(quality?'Performance · 60 FPS target':'Ultra · Max graphics');
+  if(id===5)toast('Position reset');
+  if(id===12)toast(pace?'Manual driving':'Autodrive');
+  if(id===20||id===5)holdMenu=false;
+  if(id===11||id===20||id===5)menu.close();
+  if(id===11){hidden=!hidden;body.classList.toggle('hide',hidden);}
+}
+function resetInput(){
+  keys.clear();fingers.clear();
+  Object.assign(input,{gas:0,brake:0,steer:0,hand:false});
+  $('steer').querySelector('i').style.transform='';
+  for(const s of ['throttle','brake'])$(s).style.removeProperty('--pressure');
+  $('hand').classList.remove('active');
+  if(window.running)Module._pedals(0,0,0,0);
+}
+function showMenu(){
+  resetInput();holdMenu=!studio&&!paused;
+  if(holdMenu)command(13);
+  menu.showModal();
+}
+menu.onclose=()=>{if(holdMenu)command(13);holdMenu=false;};
+$('menuOpen').onclick=showMenu;
+$('menuClose').onclick=()=>menu.close();
+menu.onclick=e=>{if(e.target===menu&&e.clientX<menu.getBoundingClientRect().left)menu.close();};
+document.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>{
+  command(Number(el.dataset.act));
+});
+$('touch').onclick=()=>{touch=!touch;showTouch();resetInput();};
+$('screen').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else{
+      await document.documentElement.requestFullscreen({navigationUI:'hide'});
+      try{await screen.orientation.lock('landscape');}catch{}
+    }
+  }catch{toast('Fullscreen unavailable');}
+};
+async function setWake(){
+  try{
+    if(!navigator.wakeLock)throw new Error();
+    wake=await navigator.wakeLock.request('screen');
+    $('wake').lastElementChild.textContent='On';
+    wake.addEventListener('release',()=>{wake=null;$('wake').lastElementChild.textContent='Off';});
+  }catch{$('wake').lastElementChild.textContent='Unavailable';}
+}
+$('wake').onclick=()=>wake?wake.release():setWake();
+$('tilt').onclick=async()=>{
+  try{
+    if(!window.DeviceOrientationEvent)throw new Error();
+    if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw new Error();
+    tilt=!tilt;zero=null;tiltSteer=0;
+    $('tilt').lastElementChild.textContent=tilt?'On':'Off';
+  }catch{$('tilt').lastElementChild.textContent='Unavailable';}
+};
+window.addEventListener('deviceorientation',e=>{
+  if(!tilt||e.gamma==null||e.beta==null)return;
+  const direction=screen.orientation?.angle||0;
+  const value=direction===90?e.beta:direction===270?-e.beta:e.gamma;
+  if(zero===null)zero=value;
+  tiltSteer=clamp((value-zero)/29,-1,1);
+});
+async function unlock(){
+  try{
+    if(!audio){
+      audio=new AudioContext();
+      await audio.audioWorklet.addModule('v8.js');
+      processor=new AudioWorkletNode(audio,'grgt-v8',{outputChannelCount:[2]});
+      volume=audio.createGain();volume.gain.value=.43;
+      processor.connect(volume).connect(audio.destination);
+    }
+    if(audio.state==='suspended')await audio.resume();
+  }catch{label('soundLabel','Unavailable');}
+}
+window.addEventListener('pointerdown',unlock,{passive:true});
+window.addEventListener('keydown',unlock,{once:true});
+const bindings={Tab:1,KeyC:2,KeyL:3,KeyG:4,KeyR:5,KeyQ:6,KeyE:7,KeyB:8,KeyT:9,KeyM:10,
+  KeyH:11,KeyN:12,KeyP:13,Digit1:14,Digit2:15,Digit3:16,Digit4:17,Home:20,KeyV:21};
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||menu.open)return;
+  if(e.code==='Escape'){showMenu();return;}
+  if(e.code in bindings||e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
+  keys.add(e.code);
+  if(!e.repeat&&bindings[e.code])command(bindings[e.code]);
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',resetInput);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){resetInput();if(audio)audio.suspend();if(active&&!paused&&!studio&&!menu.open)command(13);}
+});
+function dragControl(id,move,release){
+  const el=$(id);let pointer=null;
+  el.onpointerdown=e=>{
+    if(pointer!==null)return;
+    pointer=e.pointerId;el.setPointerCapture(pointer);move(e,el,el.getBoundingClientRect());
+  };
+  el.onpointermove=e=>{if(pointer===e.pointerId)move(e,el,el.getBoundingClientRect());};
+  el.onlostpointercapture=()=>{pointer=null;release(el);};
+}
+dragControl('steer',(e,el,r)=>{
+  input.steer=clamp((e.clientX-r.left-r.width*.5)/(r.width*.392),-1,1);
+  el.querySelector('i').style.transform='translateX('+(input.steer*r.width*.362)+'px)';
+},el=>{input.steer=0;el.querySelector('i').style.transform='';});
+dragControl('hand',(e,el)=>{input.hand=true;el.classList.add('active');},el=>{input.hand=false;el.classList.remove('active');});
+for(const id of ['throttle','brake']){
+  const name=id==='throttle'?'gas':'brake';
+  dragControl(id,(e,el,r)=>{
+    const f=clamp((r.bottom-e.clientY)/r.height*1.38+.09);
+    input[name]=f;el.style.setProperty('--pressure',(f*100)+'%');
+  },el=>{input[name]=0;el.style.removeProperty('--pressure');});
+}
+function pinch(){
+  const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y);
+}
+let tap=null;
+canvas.onpointerdown=e=>{
+  tap=hidden&&fingers.size===0?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;
+  if(!hidden&&!studio&&cam!==4)return;
+  canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+};
+canvas.onpointermove=e=>{
+  const last=fingers.get(e.pointerId);
+  if(!last)return;
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>6)tap=null;
+  if(!studio&&cam!==4)return;
+  const two=fingers.size===2,old=two?pinch():0;
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(two)command(19,Math.log(Math.max(5,old)/Math.max(5,pinch())));
+  else command(18,(last.x-e.clientX)*5/innerWidth,(e.clientY-last.y)*2/innerHeight);
+};
+canvas.onpointerup=e=>{
+  if(hidden&&tap&&tap.id===e.pointerId)command(11);
+  tap=null;
+};
+canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
+canvas.onwheel=e=>{if(studio||cam===4)command(19,clamp(.001*e.deltaY,-.25,.25));};
+canvas.oncontextmenu=e=>e.preventDefault();
+window.pollControls=()=>{
+  const key=(a,b)=>Number(keys.has(a)||keys.has(b));
+  let steer=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+input.steer+(tilt?tiltSteer:0);
+  let gas=Math.max(input.gas,key('KeyW','ArrowUp'));
+  let brake=Math.max(input.brake,key('KeyS','ArrowDown'));
+  let hand=keys.has('Space')||input.hand;
+  const gp=navigator.getGamepads?.()?.find?.(p=>p&&p.connected);
+  if(gp){
+    const axis=gp.axes[0]||0;
+    if(Math.abs(axis)>.084)steer+=axis;
+    gas=Math.max(gas,gp.buttons[7]?.value||0);
+    brake=Math.max(brake,gp.buttons[6]?.value||0);
+    hand=hand||gp.buttons[0]?.pressed;
+    for(const [j,cmd] of [[4,6],[5,7],[3,2],[1,5],[9,13],[8,1],[2,3]]){
+      const down=!!gp.buttons[j]?.pressed;
+      if(down&&!lastPad[j])command(cmd);
+      lastPad[j]=down;
+    }
+  }
+  Module._pedals(clamp(steer,-1,1),gas,brake,Number(hand));
+};
+function toMap(t,d){
+  const a=points[t];
+  const b=points[(t+1)%4563];
+  return [a[0]+(b[1]-a[1])*d,a[1]-(b[0]-a[0])*d];
+}
+window.attachMap=data=>{
+  loadStep('Drawing the first frame',93);
+  const heading=Math.atan2(data[9]-data[1],data[8]-data[0]);
+  const co=Math.cos(heading),si=Math.sin(heading);
+  for(let i=0;i<4563;i++){
+    const x=data[i*8]-data[0],z=data[i*8+1]-data[1];
+    points.push([19+(x*co+z*si)*.142,24+(x*si-z*co)*.142]);
+  }
+  let main=[],pit=[];
+  for(let k=0;k<4563;k+=8){
+    main.push(points[k]);
+    if(k>=200&&k<=1498)pit.push(toMap(k,-data[k*8+6]));
+  }
+  const path=pts=>'M'+pts.map(p=>p.map(a=>a.toFixed(2)).join(' ')).join('L');
+  for(const id of ['route','routeBase'])$(id).setAttribute('d',path(main)+'Z');
+  $('pitPath').setAttribute('d',path(pit));
+  $('line').setAttribute('d',path([toMap(822,-39),toMap(822,39)]));
+};
+const sectors=[[1480,'Main Straight'],[1635,'TGR Corner'],[1880,'Turn 2'],[2200,'Coca-Cola Corner'],
+ [2660,'100R'],[2975,'ADVAN Corner'],[3510,'300R'],[3800,'Dunlop Corner'],[4050,'2317 Corner'],
+ [4310,'GR GT Corner'],[4564,'Panasonic Automotive']];
+function timer(s){
+  const ms=Math.round(s*1000);
+  return Math.floor(ms/60000)+':'+(ms%60000/1000).toFixed(3).padStart(6,'0');
+}
+const ticks=[];
+for(let i=0;i<32;i++){
+  const node=document.createElementNS('http://www.w3.org/2000/svg','path');
+  node.setAttribute('d','M'+(i*8+3)+' 1h6l-3 10H'+(i*8)+'Z');
+  $('revTicks').append(node);ticks.push(node);
+}
+const toggle=(id,v)=>label(id,v?'On':'Off');
+window.dashboard=d=>{
+  studio=!!d[13];quality=!!d[14];cam=studio?d[29]:d[15];light=d[16];pace=!!d[21];
+  paused=!!d[22];hidden=!d[20];
+  body.classList.toggle('studio',studio);body.classList.toggle('hide',hidden);
+  body.classList.toggle('orbit',!studio&&cam===4);
+  label('venue',studio?'SHOWROOM':'FUJI SPEEDWAY');
+  label('place',studio?'GR GT · 4.0L V8':sectors.find(p=>d[8]<p[0])?.[1]||'Main Straight');
+  $('mode').querySelector('span').textContent=studio?'Drive':'Studio';
+  icon('mode',studio?'drive':'studio');icon('weather',['sun','sunset','cloud'][light]);icon('pauseButton',paused?'play':'pause');
+  $('paused').hidden=!paused||studio;
+  document.querySelector('nav .quality').textContent=quality?'Ultra':'60 FPS';
+  label('speed',Math.round(d[0]));label('gear',d[1]);label('trans',d[17]?'MT':'AT');
+  label('time',timer(d[3]));label('lap','LAP '+String(d[4]+1).padStart(2,'0'));
+  label('best',d[32]?'BEST  '+timer(d[32]):pace?'AUTODRIVE':'');
+  document.querySelectorAll('.splits span').forEach((el,i)=>{
+    el.classList.toggle('current',i===d[30]);
+    let t=d[5+i]||d[38+i];
+    el.querySelector('i').textContent=t?t.toFixed(2):'—';
+  });
+  label('rpm',Math.round(d[2])+' RPM');
+  $('abs').classList.toggle('off',!d[18]);$('tcs').classList.toggle('off',!d[19]);
+  $('inPit').hidden=!d[36];
+  $('inPit').classList.toggle('fast',d[0]>60.05);
+  const tickCount=Math.round(d[2]/244);
+  ticks.forEach((node,i)=>node.setAttribute('fill',i<tickCount?(i>26?'#ff2845':'#fafbfc'):'#ffffff55'));
+  const s=Math.floor(d[8]);
+  if(points.length){
+    const [x,y]=toMap(s,-d[9]),next=points[(s+4)%points.length];
+    const deg=Math.atan2(next[1]-points[s][1],next[0]-points[s][0])*180/Math.PI+90;
+    $('pin').setAttribute('transform','translate('+x+' '+y+')rotate('+deg+')');
+  }
+  document.querySelectorAll('#cameras button').forEach((b,i)=>b.classList.toggle('active',cam===i));
+  toggle('absLabel',d[18]);toggle('tcsLabel',d[19]);toggle('autoLabel',pace);toggle('soundLabel',d[28]);
+  label('qualityLabel',quality?'Ultra · Max graphics':'Performance · 60 FPS');
+  label('lightLabel',weather[light]);label('gearLabel',d[17]?'Manual':'Auto');
+  label('hardware','WebGPU  /  '+canvas.width+' × '+canvas.height+'  /  '+d[37].toFixed(1)+' fps');
+  if(processor){
+    processor.port.postMessage([d[2],d[10],d[26],d[0]/3.6,d[23],d[24],d[25],d[27],!!d[28]&&!paused&&!studio]);
+  }
+  window.lastFrame=Array.from(d);
+};
+
+if(supported){
+  const engine=document.createElement('script');
+  engine.src='engine.js';
+  engine.onerror=()=>failure('Loading engine.js failed. Check the local installation.');
+  document.body.appendChild(engine);
+}

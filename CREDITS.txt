@@ -1,0 +1,29 @@
+GR GT | Fuji Speedway — independent driving simulation
+
+Circuit data © OpenStreetMap contributors, Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Derived course data and processing scripts are included in the source archive.
+The racing course and pit lane use ways 148622740 and 148621414.
+
+出典　国土地理院「地理院タイル」標高タイル DEM5A を加工して作成
+https://maps.gsi.go.jp/development/ichiran.html
+Terrain Tiles on AWS, Skadi elevation tiles
+https://registry.opendata.aws/terrain-tiles/
+Course guide and facility reference
+https://www.fsw.tv/guide/facility/racing.html
+
+Vehicle and studio created using user-supplied visual references.
+Photo comparison credits © Toyota (GB) PLC, Trinity media event.
+https://media.toyota.co.uk/
+Cars, circuit names, trademarks and signage belong to their respective owners.
+This project is independent of the manufacturers and circuit operators.
+
+Inter and Barlow are licensed under the SIL Open Font License.
+See Inter-LICENSE.txt and Barlow-LICENSE.txt in this directory.
+Graphics and supporting libraries
+https://github.com/google/dawn
+https://github.com/emscripten-core/emscripten
+https://github.com/g-truc/glm
+https://github.com/nothings/stb
+Native build also uses GLFW, glfw3webgpu, miniaudio and nlohmann/json.

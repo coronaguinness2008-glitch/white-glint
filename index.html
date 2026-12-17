@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#121416">
+<link rel="icon" href="data:,">
+<link rel="preload" href="barlow.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<title>GR GT · Fuji Speedway</title>
+</head>
+<body>
+<canvas id="scene" aria-label="GR GT 3D driving viewport"></canvas>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M18 6l2-2"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M5 18a4 4 0 0 1-.4-8 7 7 0 0 1 13.7-.9A4.5 4.5 0 1 1 19 18ZM7 21l-1 2m6-2-1 2m6-2-1 2"/></symbol>
+  <symbol id="sunset" viewBox="0 0 24 24"><path d="M1 16h22M4 20h16M12 2v4M3 6l3 3m12 0 3-3M6 16a6 6 0 1 1 12 0"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M2 8q0-1 1-1h4l2-3h6l2 3h4q1 0 1 1v11H2Z"/><circle cx="12" cy="12.8" r="4.1"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M2 6h4m5 0h11M2 12h11m5 0h4M2 18h4m5 0h11"/><circle cx="8.5" cy="6" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="8.5" cy="18" r="2.3"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" stroke-linecap="butt" d="M8 4v16M16 4v16"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18l14-9Z"/></symbol>
+  <symbol id="hide" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0ZM3 3l18 18"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="fullscreen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 2 8"/></symbol>
+  <symbol id="studio" viewBox="0 0 24 24"><path d="M2 20V7l10-4 10 4v13h-4v-8H6v8ZM6 9h12"/></symbol>
+  <symbol id="drive" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.75"/><circle cx="12" cy="12" r="2.1"/><path d="M3 9l7 2m4 0 7-2m-9 5v7"/></symbol>
+</defs>
+</svg>
+<main id="hud">
+  <header>
+    <div id="identity">
+      <div class="badge" aria-label="GR GT"><b>G</b><b>R</b><i>GT</i></div>
+      <div class="location"><strong id="venue">FUJI SPEEDWAY</strong><span id="place">Main Straight</span></div>
+    </div>
+    <nav aria-label="Quick controls">
+      <button data-act="1" id="mode" title="Switch mode · Tab"><svg><use href="#studio"/></svg><span>Studio</span></button>
+      <button data-act="4" class="quality" title="Graphics quality · G">Ultra</button>
+      <button data-act="3" id="weather" class="track" aria-label="Change weather" title="Lighting · L"><svg><use href="#sun"/></svg></button>
+      <button data-act="2" title="Camera · C" aria-label="Change camera"><svg><use href="#camera"/></svg></button>
+      <button id="menuOpen" title="Controls and settings" aria-label="Controls and settings"><svg><use href="#settings"/></svg></button>
+      <button data-act="13" id="pauseButton" class="track" title="Pause · P" aria-label="Pause or resume"><svg><use href="#pause"/></svg></button>
+      <button data-act="11" class="gallery" title="Hide HUD · H" aria-label="Hide display"><svg><use href="#hide"/></svg></button>
+    </nav>
+  </header>
+  <section id="timing" class="track">
+    <div><span id="lap">LAP 01</span><b id="time">0:00.000</b></div>
+    <div class="splits"><span>S1<i>—</i></span><span>S2<i>—</i></span><span>S3<i>—</i></span></div>
+    <small id="best"></small>
+  </section>
+  <div id="mapBox" class="track">
+    <svg viewBox="0 0 260 160" id="map" aria-label="Circuit and live position">
+      <path id="routeBase"/><path id="route"/><path id="pitPath"/>
+      <path id="line"/><g id="pin"><circle r="9"/><path d="M0-7 5 5 0 3-5 5Z"/></g>
+    </svg>
+    <div id="inPit" hidden>PIT LANE · 60 KM/H</div>
+  </div>
+  <div id="speedBox" class="track">
+    <div id="gauge">
+      <div class="readout"><b id="speed">0</b><small>KM/H</small></div>
+      <div class="trans"><b id="gear">1</b><small id="trans">AT</small></div>
+    </div>
+    <svg id="revStrip" viewBox="0 0 256 12" aria-label="Engine speed"><g id="revTicks"></g></svg>
+    <div class="assist"><span id="abs">ABS</span><span id="tcs">TCS</span><span id="rpm">935 RPM</span></div>
+  </div>
+  <div id="controls" class="track">
+    <div id="steerWrap">
+      <button data-act="6" title="Shift down">−</button><button id="hand" title="Handbrake">HB</button><button data-act="7" title="Shift up">+</button>
+      <div id="steer" aria-label="Steer left and right"><span>‹</span><i></i><span>›</span></div>
+    </div>
+    <div id="pedals">
+      <button id="brake">BRK</button>
+      <button id="throttle">GAS</button>
+    </div>
+  </div>
+  <div id="cameras" class="gallery">
+    <button data-act="14">Front</button><button data-act="15">Front ¾</button>
+    <button data-act="16">Rear</button><button data-act="17">Rear ¾</button>
+    <button data-act="18">Orbit</button>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="paused" hidden><strong>PAUSED</strong><button data-act="13">Resume</button></div>
+</main>
+<dialog id="settingsPanel">
+  <div class="title"><strong>Drive settings</strong><button id="menuClose" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div class="options">
+    <button data-act="4">Graphics <em id="qualityLabel">Ultra</em></button>
+    <button data-act="3">Lighting <em id="lightLabel">Morning</em></button>
+    <button data-act="10">Transmission <em id="gearLabel">Auto</em></button>
+    <button data-act="8">ABS <em id="absLabel">On</em></button>
+    <button data-act="9">Traction control <em id="tcsLabel">On</em></button>
+    <button data-act="21">Audio <em id="soundLabel">On</em></button>
+    <button id="tilt">Tilt steering <em>Off</em></button>
+    <button id="touch">Touch pedals <em>Auto</em></button>
+    <button id="screen">Fullscreen <em><svg><use href="#fullscreen"/></svg></em></button>
+    <button id="wake">Keep awake <em>Off</em></button>
+    <button data-act="12">Autodrive <em id="autoLabel">Off</em></button>
+    <button data-act="11">Hide display <em>H</em></button>
+    <button data-act="5">Reset position <em>R</em></button>
+    <button data-act="20">Return to grid <em>Home</em></button>
+  </div>
+  <p>WASD / arrows to drive · Space for handbrake · Q / E to shift · C for camera · Tab for studio · H to show the display. Drag to orbit and pinch to zoom. Tap the canvas to restore a hidden display.</p>
+  <small id="hardware"></small>
+  <small class="sources">Map © OpenStreetMap contributors · Elevation GSI / Terrain Tiles · <a href="CREDITS.txt" target="_blank" rel="noopener">Credits</a></small>
+</dialog>
+<div id="loading">
+  <section>
+    <div class="badge"><b>G</b><b>R</b><i>GT</i></div>
+    <h1>FUJI SPEEDWAY</h1>
+    <div class="line"><i></i></div>
+    <p id="loadState">Preparing the circuit</p>
+  </section>
+</div>
+<script src="dashboard.js"></script>
+
+</body></html>
