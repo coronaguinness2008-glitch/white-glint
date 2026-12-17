@@ -31,33 +31,66 @@ function showTouch(){
   $('touch').lastElementChild.textContent=touch?'On':'Off';
 }
 showTouch();
+let preview=false;
+const descriptions={
+  circuit:'夕方の富士スピードウェイを走るGR GT',studio:'スタジオのGR GT',
+  skyline:'富士スピードウェイから望む雪の富士山',wet:'雨上がりのホームストレート'
+};
+function showView(view){
+  if(!Object.hasOwn(descriptions,view))return;
+  $('cover').src=view+'.webp';
+  $('cover').alt=descriptions[view];
+  $('cover').dataset.view=view;
+  for(const b of document.querySelectorAll('[data-view][aria-pressed]')){
+    b.setAttribute('aria-pressed',String(b.dataset.view===view));
+  }
+}
+if(window.startStudio)showView('studio');
+for(const b of document.querySelectorAll('#previewControls button')){
+  b.onclick=()=>showView(b.dataset.view);
+}
 function loadStep(s,w){
+  if(preview)return;
   label('loadState',s);
   document.querySelector('#loading .line i').style.width=w+'%';
 }
 function failure(s){
+  if(preview)return;
+  active=false;
+  preview=true;
+  menu.close();
+  $('hud').inert=true;
+  $('previewControls').hidden=false;
+  $('loading').classList.add('preview');
   $('loading').classList.remove('done');
-  loadStep(s,100);
+  label('loadState',s);
 }
-const supported=window.isSecureContext&&!!navigator.gpu;
-if(!supported)failure('WebGPU is unavailable. Open this page in a current version of Chrome over HTTPS or localhost.');
+const unavailable='この環境では画像を表示しています。走行にはWebGPU対応のChromeをご利用ください。';
+const loadError='ゲームを読み込めませんでした。接続を確認して再度お試しください。';
+if(params.get('gallery')==='1'){
+  failure('ゲーム内ギャラリー');
+}else{
+  $('retry').href=location.href;
+  label('retry','もう一度試す');
+}
 window.Module={
   canvas,
   setStatus(s){
     if(!navigator.gpu)return;
     const match=s.match(/(\d+)\s*\/\s*(\d+)/);
-    if(match)loadStep('Loading car and circuit',5+Math.min(1,+match[1]/+match[2])*67);
+    if(match)loadStep('車両とコースを読み込み中',5+Math.min(1,+match[1]/+match[2])*67);
   },
-  onRuntimeInitialized(){loadStep('Preparing WebGPU and lighting',79);},
-  onAbort(){failure('The renderer could not start. Please check WebGPU support and reload.');},
+  onRuntimeInitialized(){loadStep('ライティングと描画を準備中',79);},
+  onAbort(){failure('起動に失敗しました。ブラウザを更新して再度お試しください。');},
   printErr(s){
-    if(/^WebGPU:|^Device lost:|^Adapter:/.test(s))failure('WebGPU could not complete this scene. '+s.slice(0,195));
+    if(/^(WebGPU|Device lost|Device|Adapter):/.test(s))failure(unavailable);
     console.error(s);
   }
 };
 window.reveal=()=>{
-  if(active)return;
+  if(active||preview)return;
   active=true;
+  $('hud').inert=false;
   $('loading').classList.add('done');
 };
 function command(id,a=0,b=0){
@@ -128,6 +161,7 @@ window.addEventListener('deviceorientation',e=>{
   tiltSteer=clamp((value-zero)/29,-1,1);
 });
 async function unlock(){
+  if(!active)return;
   try{
     if(!audio){
       audio=new AudioContext();
@@ -140,11 +174,11 @@ async function unlock(){
   }catch{label('soundLabel','Unavailable');}
 }
 window.addEventListener('pointerdown',unlock,{passive:true});
-window.addEventListener('keydown',unlock,{once:true});
+window.addEventListener('keydown',unlock);
 const bindings={Tab:1,KeyC:2,KeyL:3,KeyG:4,KeyR:5,KeyQ:6,KeyE:7,KeyB:8,KeyT:9,KeyM:10,
   KeyH:11,KeyN:12,KeyP:13,Digit1:14,Digit2:15,Digit3:16,Digit4:17,Home:20,KeyV:21};
 window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||menu.open)return;
+  if(!active||e.ctrlKey||e.altKey||e.metaKey||menu.open)return;
   if(e.code==='Escape'){showMenu();return;}
   if(e.code in bindings||e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   keys.add(e.code);
@@ -302,9 +336,18 @@ window.dashboard=d=>{
   window.lastFrame=Array.from(d);
 };
 
-if(supported){
+async function startEngine(){
+  if(preview)return;
+  if(!window.isSecureContext||!navigator.gpu)return failure(unavailable);
+  try{
+    if(!await navigator.gpu.requestAdapter({powerPreference:'high-performance'}))return failure(unavailable);
+  }catch{return failure(unavailable);}
   const engine=document.createElement('script');
   engine.src='engine.js';
-  engine.onerror=()=>failure('Loading engine.js failed. Check the local installation.');
+  engine.onerror=()=>failure(loadError);
+  window.addEventListener('unhandledrejection',event=>{
+    if(!active&&/engine\.(data|wasm)|network|failed to fetch/i.test(String(event.reason)))failure(loadError);
+  });
   document.body.appendChild(engine);
 }
+startEngine();
