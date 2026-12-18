@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   package:
     # One release only. The public build lives on the gh-pages branch.
-    if: github.event.before == '0dcc5cf5f9ce039bf3f032ab67486ad3e07ae155'
+    if: github.event.before == '2a310bc250806cd0d107da5601aedd8b748aff9c'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -19,7 +19,7 @@ jobs:
       - name: Check out the verified website
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: b9a231b3f52c3921fd93ce2559a17b6d596b35b1
+          ref: 8b14db6540cb550d40ad78f7a7dc4daa1048e141
           path: site
           persist-credentials: false
       - name: Package the static site
