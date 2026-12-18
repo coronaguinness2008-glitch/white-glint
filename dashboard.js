@@ -5,7 +5,16 @@ const params=new URLSearchParams(location.search);
 window.shotID=['','studio','rear','straight','braking','sector3'].indexOf(params.get('shot')||'');
 if(shotID<0)window.shotID=0;
 window.shotSamples=Math.max(1,Math.min(16,Number(params.get('samples'))||2));
-window.startStudio=params.get('mode')==='studio';
+const shotNames=['front','front34','rear','rear34','orbit','profile','top','cockpit','wheel','light','scoop','diffuser','driver','gill'];
+const stages=['ガレージ','ホワイト','グラファイト'];
+const initialCamera=shotNames.indexOf(params.get('view'));
+window.initialView=initialCamera<0||initialCamera===4?1:initialCamera;
+window.initialStage=Math.max(0,['garage','white','graphite'].indexOf(params.get('stage')));
+window.initialDoors=['closed','left','right','both'].indexOf(params.get('doors'));
+window.initialSpin=params.get('spin')==='1';
+window.startClean=params.get('hud')==='0';
+window.startStudio=params.get('mode')==='studio'||(initialCamera>=0&&!params.has('mode'));
+if(window.startStudio)document.title='GR GT · Showroom';
 let audio,processor,volume,active=false,studio=false,hidden=false,paused=false,quality=true;
 let holdMenu=false;
 let cam=0,light=0,pace=false,tilt=false,tiltSteer=0,zero=null,wake=null,toastHandle;
@@ -17,7 +26,21 @@ const label=(id,s)=>{if($(id).textContent!==String(s))$(id).textContent=s;};
 const icon=(id,key)=>$(id).querySelector('use').setAttribute('href','#'+key);
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const names=['Chase','Hood','Bumper','Trackside','Orbit'];
-const views=['Front','Front ¾','Rear','Rear ¾','Orbit'];
+const views=['正面','斜め前','後ろ','斜め後ろ','自由視点','側面','上面','室内','ホイール','ヘッドライト','ボンネット','ディフューザー','運転席','フェンダーダクト'];
+let backdrop=0, currentSource=-1, nextView=0;
+const cameraButtons=Array.from(document.querySelectorAll('[data-cam]'));
+function detailRow(show){
+  $('whole').hidden=show;
+  $('details').hidden=!show;
+  $('detailToggle').setAttribute('aria-expanded',String(show));
+  icon('detailToggle',show?'fullcar':'magnifier');
+  $('detailToggle').querySelector('span').textContent=show?'全体':'細部';
+  $('detailToggle').title=show?'全体を見る':'細部を拡大';
+}
+$('detailToggle').onclick=()=>detailRow($('details').hidden);
+for(const button of cameraButtons){
+  button.addEventListener('click',()=>command(23,+button.dataset.cam));
+}
 const weather=['Crisp morning','Golden hour','Overcast wet'];
 function toast(s){
   if(shotID)return;
@@ -45,7 +68,11 @@ function showView(view){
     b.setAttribute('aria-pressed',String(b.dataset.view===view));
   }
 }
-if(window.startStudio)showView('studio');
+if(window.startStudio){
+  showView('studio');
+  document.querySelector('#loading h1').textContent='SHOWROOM';
+  label('loadState','GR GTを読み込んでいます');
+}
 for(const b of document.querySelectorAll('#previewControls button')){
   b.onclick=()=>showView(b.dataset.view);
 }
@@ -64,6 +91,30 @@ function failure(s){
   $('loading').classList.add('preview');
   $('loading').classList.remove('done');
   label('loadState',s);
+  if(window.startStudio){
+    const forced=params.get('gallery')==='1';
+    const loading=$('loading');
+    $('previewControls').hidden=true;
+    loading.classList.remove('preview');
+    label('loadState','GR GTの360°ビューを準備しています');
+    const bar=document.querySelector('#loading .line i');
+    bar.style.width='8%';
+    const launch=()=>import('./turntable.js').then(({start})=>start({
+      params,shotNames,views,forced,
+      progress:x=>{bar.style.width=(8+92*x)+'%';}
+    })).then(()=>{
+      loading.classList.add('done');
+      loading.inert=true;
+    }).catch(()=>{
+      loading.classList.add('preview');
+      $('previewControls').hidden=false;
+      $('showSpin').hidden=true;
+      $('retry').href=location.href;
+      label('retry','再読み込み');
+      label('loadState','360°ビューを読み込めなかったため、静止画を表示しています。');
+    });
+    launch();
+  }
 }
 const unavailable='この環境では画像を表示しています。走行にはWebGPU対応のChromeをご利用ください。';
 const loadError='ゲームを読み込めませんでした。接続を確認して再度お試しください。';
@@ -97,10 +148,10 @@ function command(id,a=0,b=0){
   if(!window.running||!Module._command)return;
   if(id===1||id===5||id===20)resetInput();
   Module._command(id,a,b);
-  if(id===2)toast(studio?views[(cam+1)%5]:names[(cam+1)%5]);
-  if(id===3)toast(weather[(light+1)%3]);
+  if(id===2)toast(studio?views[nextView]:names[(cam+1)%5]);
+  if(id===3||id===22)toast(studio?stages[(backdrop+1)%3]:weather[(light+1)%3]);
   if(id===4)toast(quality?'Performance · 60 FPS target':'Ultra · Max graphics');
-  if(id===5)toast('Position reset');
+  if(id===5){toast(studio?'初期視点に戻しました':'Position reset');if(studio)detailRow(false);}
   if(id===12)toast(pace?'Manual driving':'Autodrive');
   if(id===20||id===5)holdMenu=false;
   if(id===11||id===20||id===5)menu.close();
@@ -183,6 +234,13 @@ window.addEventListener('keydown',e=>{
   if(e.code in bindings||e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   keys.add(e.code);
   if(!e.repeat&&bindings[e.code])command(bindings[e.code]);
+  if(!e.repeat&&studio){
+    const local={KeyO:24,KeyI:25,KeyU:26};
+    if(local[e.code])command(local[e.code]);
+    if(/^Digit[5-9]$/.test(e.code))command(23,Number(e.code.slice(-1)));
+    if(e.code==='Equal'||e.code==='NumpadAdd')command(19,-.16);
+    if(e.code==='Minus'||e.code==='NumpadSubtract')command(19,.16);
+  }
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',resetInput);
@@ -227,6 +285,10 @@ canvas.onpointermove=e=>{
   const two=fingers.size===2,old=two?pinch():0;
   fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(two)command(19,Math.log(Math.max(5,old)/Math.max(5,pinch())));
+  if(studio&&(two||e.buttons===2||e.shiftKey)){
+    const scale=two?1:2;
+    command(27,scale*(e.clientX-last.x)/innerWidth,scale*(last.y-e.clientY)/innerHeight);
+  }else if(two)return;
   else command(18,(last.x-e.clientX)*5/innerWidth,(e.clientY-last.y)*2/innerHeight);
 };
 canvas.onpointerup=e=>{
@@ -300,8 +362,8 @@ window.dashboard=d=>{
   body.classList.toggle('studio',studio);body.classList.toggle('hide',hidden);
   body.classList.toggle('orbit',!studio&&cam===4);
   label('venue',studio?'SHOWROOM':'FUJI SPEEDWAY');
-  label('place',studio?'GR GT · 4.0L V8':sectors.find(p=>d[8]<p[0])?.[1]||'Main Straight');
-  $('mode').querySelector('span').textContent=studio?'Drive':'Studio';
+  label('place',studio?views[cam]:sectors.find(p=>d[8]<p[0])?.[1]||'Main Straight');
+  $('mode').querySelector('span').textContent=studio?'走行':'Studio';
   icon('mode',studio?'drive':'studio');icon('weather',['sun','sunset','cloud'][light]);icon('pauseButton',paused?'play':'pause');
   $('paused').hidden=!paused||studio;
   document.querySelector('nav .quality').textContent=quality?'Ultra':'60 FPS';
@@ -325,7 +387,25 @@ window.dashboard=d=>{
     const deg=Math.atan2(next[1]-points[s][1],next[0]-points[s][0])*180/Math.PI+90;
     $('pin').setAttribute('transform','translate('+x+' '+y+')rotate('+deg+')');
   }
-  document.querySelectorAll('#cameras button').forEach((b,i)=>b.classList.toggle('active',cam===i));
+  if(studio){
+    backdrop=d[41]; nextView=d[49];
+    if(currentSource!==d[45])detailRow(d[45]>=7);
+    currentSource=d[45];
+    label('stageName',stages[backdrop]);
+    body.classList.toggle('highKey',backdrop===1);
+    for(const button of cameraButtons){
+      const chosen=cam===Number(button.dataset.cam);
+      button.classList.toggle('active',chosen);
+      button.setAttribute('aria-pressed',String(chosen));
+    }
+    for(let i=0;i<3;i++){
+      const b=document.querySelector('[data-act="'+(24+i)+'"]');
+      b.setAttribute('aria-pressed',String(!!d[42+i]));
+    }
+  }else{
+    currentSource=-1;
+    body.classList.remove('highKey');
+  }
   toggle('absLabel',d[18]);toggle('tcsLabel',d[19]);toggle('autoLabel',pace);toggle('soundLabel',d[28]);
   label('qualityLabel',quality?'Ultra · Max graphics':'Performance · 60 FPS');
   label('lightLabel',weather[light]);label('gearLabel',d[17]?'Manual':'Auto');

@@ -17,6 +17,11 @@
 <canvas id="scene" aria-label="GR GT 3D driving viewport"></canvas>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
+  <symbol id="door" viewBox="0 0 24 24"><path d="M3 11 9 4h11v16H3Zm0 0h17M10 5l-5 6m10 3h2"/></symbol>
+  <symbol id="turntable" viewBox="0 0 24 24"><path d="M9 8C4 8.4 1.7 10 1.7 12.4s4.54 4.9 10.3 4.9 10.3-2.5 10.3-4.9c0-2-2.4-3.8-6.1-4.3M6 5l3 3-3 3M12 20V5"/></symbol>
+  <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6m-14-11h6m-3-3v6"/></symbol>
+  <symbol id="fullcar" viewBox="0 0 24 24"><path d="M4 16H2V9l4-1 4-3h5l3.5 4 3.5 2v5h-2m-5 0H9"/><circle cx="6.5" cy="16" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="lighting" viewBox="0 0 24 24"><path d="M2 11h20L18 5H6ZM7 15l-2 4m12-4 2 4m-7-4v5"/></symbol>
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M18 6l2-2"/></symbol>
   <symbol id="cloud" viewBox="0 0 24 24"><path d="M5 18a4 4 0 0 1-.4-8 7 7 0 0 1 13.7-.9A4.5 4.5 0 1 1 19 18ZM7 21l-1 2m6-2-1 2m6-2-1 2"/></symbol>
   <symbol id="sunset" viewBox="0 0 24 24"><path d="M1 16h22M4 20h16M12 2v4M3 6l3 3m12 0 3-3M6 16a6 6 0 1 1 12 0"/></symbol>
@@ -42,7 +47,8 @@
       <button data-act="1" id="mode" title="Switch mode · Tab"><svg><use href="#studio"/></svg><span>Studio</span></button>
       <button data-act="4" class="quality" title="Graphics quality · G">Ultra</button>
       <button data-act="3" id="weather" class="track" aria-label="Change weather" title="Lighting · L"><svg><use href="#sun"/></svg></button>
-      <button data-act="2" title="Camera · C" aria-label="Change camera"><svg><use href="#camera"/></svg></button>
+      <button data-act="22" id="stage" class="gallery" lang="ja" aria-label="撮影環境を変更" title="撮影環境 · L"><svg><use href="#lighting"/></svg><span id="stageName">ガレージ</span></button>
+      <button class="track" data-act="2" title="Camera · C" aria-label="Change camera"><svg><use href="#camera"/></svg></button>
       <button id="menuOpen" title="Controls and settings" aria-label="Controls and settings"><svg><use href="#settings"/></svg></button>
       <button data-act="13" id="pauseButton" class="track" title="Pause · P" aria-label="Pause or resume"><svg><use href="#pause"/></svg></button>
       <button data-act="11" class="gallery" title="Hide HUD · H" aria-label="Hide display"><svg><use href="#hide"/></svg></button>
@@ -78,10 +84,37 @@
       <button id="throttle">GAS</button>
     </div>
   </div>
-  <div id="cameras" class="gallery">
-    <button data-act="14">Front</button><button data-act="15">Front ¾</button>
-    <button data-act="16">Rear</button><button data-act="17">Rear ¾</button>
-    <button data-act="18">Orbit</button>
+  <div id="showroom" class="gallery" lang="ja">
+    <div class="rail" id="doors" role="group" aria-label="ドアの開閉">
+      <button data-act="24" aria-pressed="false" title="運転席のドア · O" aria-label="左ドアの開閉"><svg><use href="#door"/></svg><span>左ドア</span></button>
+      <button data-act="25" aria-pressed="false" title="助手席のドア · I" aria-label="右ドアの開閉"><svg><use href="#door"/></svg><span>右ドア</span></button>
+    </div>
+    <div id="cameras" role="group" aria-label="カメラ位置">
+      <div class="shots" id="whole">
+        <button data-cam="0">正面</button>
+        <button data-cam="1" class="active">斜め前</button>
+        <button data-cam="5">側面</button>
+        <button data-cam="3">斜め後ろ</button>
+        <button data-cam="2">後ろ</button>
+        <button data-cam="6">上面</button>
+      </div>
+      <div class="shots" id="details" hidden>
+        <button data-cam="7">室内</button>
+        <button data-cam="12">運転席</button>
+        <button data-cam="8">ホイール</button>
+        <button data-cam="13">ダクト</button>
+        <button data-cam="9">ライト</button>
+        <button data-cam="10">フード</button>
+        <button data-cam="11">排気口</button>
+      </div>
+      <button id="detailToggle" aria-expanded="false" aria-controls="details" title="細部を拡大">
+        <svg><use href="#magnifier"/></svg><span>細部</span>
+      </button>
+    </div>
+    <div class="rail" id="viewTools">
+      <button data-act="26" title="自動回転 · U" aria-label="自動回転" aria-pressed="false"><svg><use href="#turntable"/></svg><span>回転</span></button>
+      <button data-act="5" aria-label="視点をリセット" title="リセット · R"><svg><use href="#reset"/></svg></button>
+    </div>
   </div>
   <div id="status" aria-live="polite"></div>
   <div id="paused" hidden><strong>PAUSED</strong><button data-act="13">Resume</button></div>
@@ -104,7 +137,8 @@
     <button data-act="5">Reset position <em>R</em></button>
     <button data-act="20">Return to grid <em>Home</em></button>
   </div>
-  <p>WASD / arrows to drive · Space for handbrake · Q / E to shift · C for camera · Tab for studio · H to show the display. Drag to orbit and pinch to zoom. Tap the canvas to restore a hidden display.</p>
+  <p class="gallery" lang="ja">ドラッグで回転、ピンチかホイールで拡大できます。2本指または右ドラッグで表示位置を調整。Cで視点、Lで照明、O・Iで左右のドア、Uで自動回転、Hで表示の切替。画面をタップすると操作ボタンが戻ります。</p>
+  <p class="track">WASD / arrows to drive · Space for handbrake · Q / E to shift · C for camera · Tab for studio · H to show the display. Drag to orbit and pinch to zoom. Tap the canvas to restore a hidden display.</p>
   <small id="hardware"></small>
   <small class="sources">Map © OpenStreetMap contributors · Elevation GSI / Terrain Tiles · <a href="CREDITS.txt" target="_blank" rel="noopener">Credits</a></small>
 </dialog>
@@ -123,6 +157,7 @@
         <button data-view="wet" aria-pressed="false">雨天</button>
       </div>
       <a id="retry" href="?">走行モードを開く</a>
+      <a id="showSpin" href="?mode=studio&amp;gallery=1">GR GTを360°見る</a>
       <a href="CREDITS.txt" target="_blank" rel="noopener">クレジット</a>
     </div>
     <noscript>走行にはJavaScriptとWebGPU対応のブラウザが必要です。</noscript>
