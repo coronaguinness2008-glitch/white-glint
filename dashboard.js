@@ -6,14 +6,16 @@ window.shotID=['','studio','rear','straight','braking','sector3'].indexOf(params
 if(shotID<0)window.shotID=0;
 window.shotSamples=Math.max(1,Math.min(16,Number(params.get('samples'))||2));
 const shotNames=['front','front34','rear','rear34','orbit','profile','top','cockpit','wheel','light','scoop','diffuser','driver','gill'];
-const stages=['ガレージ','ホワイト','グラファイト'];
+const stages=['ガレージ','ホワイト','グラファイト','プレミア'];
 const initialCamera=shotNames.indexOf(params.get('view'));
 window.initialView=initialCamera<0||initialCamera===4?1:initialCamera;
-window.initialStage=Math.max(0,['garage','white','graphite'].indexOf(params.get('stage')));
+const angle=params.has('angle')?Number(params.get('angle')):NaN;
+window.initialAngle=Number.isFinite(angle)?((angle%360)+360)%360:-1;
+window.initialStage=Math.max(0,['garage','white','graphite','premiere'].indexOf(params.get('stage')));
 window.initialDoors=['closed','left','right','both'].indexOf(params.get('doors'));
 window.initialSpin=params.get('spin')==='1';
 window.startClean=params.get('hud')==='0';
-window.startStudio=params.get('mode')==='studio'||(initialCamera>=0&&!params.has('mode'));
+window.startStudio=params.get('mode')==='studio'||((initialCamera>=0||window.initialAngle>=0)&&!params.has('mode'));
 if(window.startStudio)document.title='GR GT · Showroom';
 let audio,processor,volume,active=false,studio=false,hidden=false,paused=false,quality=true;
 let holdMenu=false;
@@ -56,7 +58,7 @@ function showTouch(){
 showTouch();
 let preview=false;
 const descriptions={
-  circuit:'夕方の富士スピードウェイを走るGR GT',studio:'スタジオのGR GT',
+  circuit:'夕方の富士スピードウェイを走るGR GT',studio:'スタジオのGR GT',premiere:'プレミア照明で撮影したGR GT',
   skyline:'富士スピードウェイから望む雪の富士山',wet:'雨上がりのホームストレート'
 };
 function showView(view){
@@ -68,8 +70,17 @@ function showView(view){
     b.setAttribute('aria-pressed',String(b.dataset.view===view));
   }
 }
+// Select the start image before issuing a request, including on deep links.
+showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):'circuit');
+if(params.get('gallery')!=='1'&&!shotID){
+  $('quickView').hidden=false;
+  if(window.startStudio&&window.initialStage>=2)$('quickView').href+='&stage='+params.get('stage');
+  if(window.startStudio&&window.initialAngle>=0)$('quickView').href+='&angle='+window.initialAngle;
+  if(window.startStudio&&params.get('doors')==='both')$('quickView').href+='&doors=both';
+  if(window.startStudio&&initialCamera>=0)$('quickView').href+='&view='+shotNames[initialCamera];
+}
 if(window.startStudio){
-  showView('studio');
+  $('loading').dataset.mode='studio';
   document.querySelector('#loading h1').textContent='SHOWROOM';
   label('loadState','GR GTを読み込んでいます');
 }
@@ -81,10 +92,11 @@ function loadStep(s,w){
   label('loadState',s);
   document.querySelector('#loading .line i').style.width=w+'%';
 }
-function failure(s){
+function failure(s,software=false){
   if(preview)return;
   active=false;
   preview=true;
+  $('quickView').hidden=true;
   menu.close();
   $('hud').inert=true;
   $('previewControls').hidden=false;
@@ -92,7 +104,7 @@ function failure(s){
   $('loading').classList.remove('done');
   label('loadState',s);
   if(window.startStudio){
-    const forced=params.get('gallery')==='1';
+    const forced=software||params.get('gallery')==='1';
     const loading=$('loading');
     $('previewControls').hidden=true;
     loading.classList.remove('preview');
@@ -149,7 +161,7 @@ function command(id,a=0,b=0){
   if(id===1||id===5||id===20)resetInput();
   Module._command(id,a,b);
   if(id===2)toast(studio?views[nextView]:names[(cam+1)%5]);
-  if(id===3||id===22)toast(studio?stages[(backdrop+1)%3]:weather[(light+1)%3]);
+  if(id===3||id===22)toast(studio?stages[(backdrop+1)%stages.length]:weather[(light+1)%3]);
   if(id===4)toast(quality?'Performance · 60 FPS target':'Ultra · Max graphics');
   if(id===5){toast(studio?'初期視点に戻しました':'Position reset');if(studio)detailRow(false);}
   if(id===12)toast(pace?'Manual driving':'Autodrive');
@@ -420,7 +432,16 @@ async function startEngine(){
   if(preview)return;
   if(!window.isSecureContext||!navigator.gpu)return failure(unavailable);
   try{
-    if(!await navigator.gpu.requestAdapter({powerPreference:'high-performance'}))return failure(unavailable);
+    const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+    if(!adapter)return failure(unavailable);
+    // CPU backends can advertise WebGPU and still take minutes for one
+    // frame. On those devices start the lightweight showroom immediately.
+    const cpu=adapter.info?.isFallbackAdapter===true||adapter.isFallbackAdapter===true||
+      /swiftshader|llvmpipe|lavapipe/i.test(adapter.info?.architecture||'');
+    if(cpu&&window.startStudio&&!shotID&&params.get('gpu')!=='1'&&
+       !params.has('doors')&&(!params.has('stage')||window.initialStage>=2)){
+      return failure('360°ビューを開きます',true);
+    }
   }catch{return failure(unavailable);}
   const engine=document.createElement('script');
   engine.src='engine.js';

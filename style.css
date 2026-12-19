@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;border:0;background:none;outline-offset:2px;cu
 button:focus-visible{outline:2px solid #fff}
 @media(hover:hover){button:hover{background-color:#ffffff26}}
 button:active:not(#brake,#throttle),.active{background-color:#f2f3f6!important;color:#16191d!important;text-shadow:none}
-button svg{width:1.28rem;height:1.28rem;stroke:currentColor;stroke-width:1.72;stroke-linejoin:round;stroke-linecap:round;fill:none}
+button svg,#quickView svg{width:1.28rem;height:1.28rem;stroke:currentColor;stroke-width:1.72;stroke-linejoin:round;stroke-linecap:round;fill:none}
 header{position:absolute;left:var(--safeX);right:var(--safeX);top:var(--safeY);display:flex;justify-content:space-between;align-items:center;gap:1rem}
 #identity,.location,.badge,nav,#gauge,.readout,.trans,.assist,#cameras{display:flex;align-items:center}
 #identity{gap:1.15rem;filter:drop-shadow(0 .12rem .3rem #0a101756)}
@@ -99,10 +99,37 @@ dialog .title,.options button{display:flex;justify-content:space-between;align-i
 dialog p{color:#aaaeb5;line-height:1.5;font-size:.77rem}
 dialog small{color:#9399a1;font-size:.644rem}
 #loading{display:grid;align-items:end;background:#090b0e;isolation:isolate;overflow:auto;touch-action:pan-y}
-#cover,#loading::before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:78% 66%}
+#cover,#staticCover,#loading::before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:78% 66%}
 #cover[data-view=studio],#cover[data-view=skyline]{object-position:50% 58%}
 #cover[data-view=wet]{object-position:30% 58%}
 #loading::before{content:"";z-index:-1;background:linear-gradient(0deg,#080a0ef7,transparent 48%),linear-gradient(90deg,#0207108f,transparent 68%)}
+#quickView{display:inline-flex;align-items:center;gap:.6rem;padding:.74rem 1rem;min-height:40px;margin-top:1rem;background:rgba(10,14,21,.77);border:1px solid #ffffff60;border-radius:.46rem;font-size:max(13px,.87rem);font-weight:600;color:white;text-decoration:none}
+#quickView svg{height:1.26rem;width:1.26rem}
+#quickView:hover,#quickView:focus-visible{background:#f5f6f8;color:#15171c}
+/* Leave the entire car visible during shader compilation. */
+#loading[data-mode=studio]:not(.preview){background:#090c12}
+#loading[data-mode=studio]:not(.preview)::before{background:linear-gradient(#06090d9c,transparent 21% 69%,#03060bd9)}
+#loading[data-mode=studio]:not(.preview) section{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:.7rem 1.3rem;
+  padding:var(--safeY) var(--safeX)
+}
+#loading[data-mode=studio]:not(.preview) .badge{position:absolute;left:var(--safeX);top:var(--safeY)}
+#loading[data-mode=studio]:not(.preview) h1{
+  position:absolute;top:var(--safeY);left:calc(var(--safeX) + 7.93rem);margin:0;
+  font:600 .89rem/1.67rem Inter,Arial,sans-serif;letter-spacing:.17em;
+  padding-left:1.1rem;border-left:1px solid #ffffff50
+}
+#loading[data-mode=studio] #quickView{margin-top:0;grid-area:1/2/3/3}
+#loading[data-mode=studio] .line{align-self:start;grid-area:2/1;width:min(100%,28rem)}
+#loading[data-mode=studio]:not(.preview) #loadState{align-self:end;margin:0;grid-area:1/1}
+@media(max-aspect-ratio:7/5){
+  #loading[data-mode=studio]:not(.preview) #cover{object-fit:contain;object-position:center;mask-image:linear-gradient(transparent,#000 19% 81%,transparent);height:56.25vw;top:calc(47% - 28.125vw)}
+}
+@media(max-width:480px){
+  #loading[data-mode=studio]:not(.preview) section{padding:var(--safeY) max(5vw,var(--safeX));grid-template-columns:1fr}
+  #loading[data-mode=studio] #quickView{grid-area:3/1;justify-content:center;margin-top:1.24rem}
+  #loading[data-mode=studio] .line{width:100%}
+}
 #loading.done{opacity:0;visibility:hidden;pointer-events:none}
 #loading section{padding:2rem max(5vw,var(--safeX)) max(7vh,var(--safeY));text-shadow:0 2px 12px #080a0e55}
 #loading h1{font:italic 700 min(5.1rem,11vw)/1 Barlow,Arial,sans-serif;letter-spacing:-.015em;margin:.4rem 0 1.45rem}
@@ -320,3 +347,16 @@ dialog .sources a{color:inherit}
   .stillFoot{bottom:max(8px,env(safe-area-inset-bottom))}
   #turnGuide{padding-bottom:.4rem}
 }
+#stillAlert{position:absolute;z-index:1;left:50%;top:18%;transform:translateX(-50%);padding:.58rem .96rem;background:#090c12dc;color:white;font-size:max(.88rem,12px);border:1px solid #ffffff35;border-radius:.58rem;white-space:nowrap}
+#stillStage:disabled{opacity:.55;cursor:progress}
+@media(orientation:portrait){
+  #stillAlert{top:24%}
+}
+@media(max-width:389px){
+  #stillTools button,#stillTools a{padding:.25rem .42rem;min-width:clamp(30px,10.6vw,40px)}
+  #stillTools{gap:0}
+}
+
+#stillStage span{margin-left:.34rem;min-width:6.15em;text-align:left}
+@media(max-width:770px),(orientation:portrait){#stillStage span{display:none}}
+

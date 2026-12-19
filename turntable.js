@@ -5,8 +5,8 @@ const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const action = (id,name,label) =>
   '<button id="'+id+'" title="'+label+'" aria-label="'+label+'">'+icon(name)+'</button>';
 
-async function load(progress) {
-  const response=await fetch('turntable.data');
+async function load(progress,lighting) {
+  const response=await fetch(lighting===3?'premiere.data':'turntable.data');
   if(!response.ok)throw new Error('HTTP '+response.status);
   const size=Number(response.headers.get('content-length'));
   let blob;
@@ -25,7 +25,7 @@ async function load(progress) {
   const head=new DataView(await blob.slice(0,4).arrayBuffer()).getUint32(0,true)+4;
   if(head>8192||head>=blob.size)throw new Error('Invalid frame table');
   const m=JSON.parse(await blob.slice(4,head).text());
-  if(m.version!==1||m.spin%4!==0||m.spin<8||m.spin>240||
+  if(m.version!==1||(m.stage??2)!==lighting||m.spin%4!==0||m.spin<8||m.spin>240||
      m.spin+m.details.length!==m.sizes.length||m.width*m.height>10000000)
     throw new Error('Invalid turntable');
   let offset=head;
@@ -41,9 +41,14 @@ async function load(progress) {
 }
 
 export async function start({params,shotNames,views,forced,progress}) {
-  const {m,files}=await load(progress);
+  let lighting=params.get('stage')==='premiere'?3:2;
+  let {m,files}=await load(progress,lighting);
+  let generation=0;
   const wrap=i=>((i%m.spin)+m.spin)%m.spin;
-  const angles={front:0,front34:41.25,profile:90,rear34:142.5,rear:180};
+  const anglesFor=key=>key===3?
+    {front:0,front34:303.75,profile:270,rear34:157.5,rear:180}:
+    {front:0,front34:41.25,profile:90,rear34:142.5,rear:180};
+  let angles=anglesFor(lighting);
   const frameAt=angle=>wrap(Math.round(angle*m.spin/360));
   const rotationCount=m.spin;
   const groupNames=[['front','front34','profile','rear34','rear','top','doors'],
@@ -52,8 +57,8 @@ export async function start({params,shotNames,views,forced,progress}) {
   const picker=i=>groupNames[i].map(key=>
     '<button data-pose="'+key+'" aria-pressed="false">'+title(key)+'</button>').join('');
   const initial=params.get('view');
-  const pose=groupNames.flat().includes(initial)?initial:
-    params.get('doors')==='both'?'doors':'front34';
+  const pose=params.get('doors')==='both'?'doors':
+    groupNames.flat().includes(initial)?initial:'front34';
   const frameFor=key=>Object.hasOwn(angles,key)?frameAt(angles[key]):m.spin+m.details.indexOf(key);
   if(!groupNames.flat().every(k=>Object.hasOwn(angles,k)||m.details.includes(k)))
     throw new Error('Missing camera');
@@ -66,11 +71,12 @@ export async function start({params,shotNames,views,forced,progress}) {
     '<div id="stillHud"><header><div class="stillId">'+
     '<div class="badge" aria-label="GR GT"><b>G</b><b>R</b><i>GT</i></div>'+
     '<span>360° <b>画像ビュー</b></span></div><div class="stillBar" id="stillTools">'+
+    action('stillStage','lighting','照明の切り替え')+
     action('stillPlay','play','自動回転')+action('stillZoom','magnifier','拡大')+
     action('stillReset','reset','リセット')+action('stillFull','fullscreen','全画面')+
     action('stillHide','hide','表示を隠す')+
     '<a id="stillBack" href="?gallery=1" title="画像一覧に戻る">一覧</a></div></header>'+
-    '<div class="stillFoot"><div id="turnGuide">'+
+    '<div id="stillAlert" role="status" hidden></div><div class="stillFoot"><div id="turnGuide">'+
     '<span id="stillAngle"></span><input type="range" id="turnTrack" min="0" step="1" max="'+(m.spin-1)+'" aria-label="車体の角度">'+
     '<span id="stillHelp">左右にドラッグ</span></div>'+
     '<div id="stillViews" class="stillBar"><div id="stillWhole">'+picker(0)+'</div>'+
@@ -81,17 +87,42 @@ export async function start({params,shotNames,views,forced,progress}) {
   const ctx=stage.getContext('2d',{alpha:false});
   if(!ctx)throw new Error('No canvas');
   const buttons=Array.from(root.querySelectorAll('button[data-pose]'));
-  if(forced&&navigator.gpu){
-    $('stillBack').href='?mode=studio';
+  function updateStage() {
+    const premiere=lighting===3;
+    const label=premiere?'グラファイト':'プレミア';
+    const name=premiere?'premiere':'graphite';
+    root.dataset.stage=name;
+    const control=$('stillStage');
+    control.setAttribute('aria-label',label+'照明に切り替え');
+    control.title=label+'照明に切り替え · L';
+    control.setAttribute('aria-pressed',String(premiere));
+    control.innerHTML=icon('lighting')+'<span>'+(premiere?'プレミア':'グラファイト')+'</span>';
+  }
+  function link3D(){
+    if(!forced||!navigator.gpu||shown<0)return;
+    const live=new URLSearchParams(params);
+    live.delete('gallery');
+    live.set('stage',root.dataset.stage);
+    live.delete('doors');
+    live.delete('angle');
+    const preset=buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.pose;
+    live.set('view',preset&&preset!=='doors'?preset:'front34');
+    if(preset==='doors')live.set('doors','both');
+    if(!preset&&shown<m.spin)live.set('angle',String(shown*360/m.spin));
+    live.set('mode','studio');
+    live.set('gpu','1');
+    $('stillBack').href='?'+live;
     $('stillBack').textContent='3D';
     $('stillBack').title='WebGPUで開く';
   }
+  updateStage();
   if(!document.fullscreenEnabled)$('stillFull').hidden=true;
   const cache=new Map();
   const pending=new Map(),failed=new Set();
   const adjacent=(a,b)=>Math.min(Math.abs(a-b),rotationCount-Math.abs(a-b));
   let position=frameAt(angles.front34);
   let wanted=frameFor(pose),shown=-1;
+  if(window.initialAngle>=0&&wanted<m.spin)wanted=frameAt(window.initialAngle);
   let zoom=1,dx=0,dy=0,playing=false;
   let last=0,timer=0;
   let imageWidth=0,imageHeight=0;
@@ -105,8 +136,8 @@ export async function start({params,shotNames,views,forced,progress}) {
       cache.delete(k);
     }
   }
-  async function decode(k) {
-    const file=files[k];
+  async function decode(k,source=files) {
+    const file=source[k];
     if(typeof createImageBitmap==='function'){
       try{return await createImageBitmap(file);}catch{/* use an image element */}
     }
@@ -139,13 +170,18 @@ export async function start({params,shotNames,views,forced,progress}) {
       ctx.drawImage(image,m.width-1,0,1,m.height,w-gapX-1,y,gapX+1,imageHeight);
     }
     ctx.drawImage(image,x,y,imageWidth,imageHeight);
-    if(gapY>0){
-      const g=ctx.createLinearGradient(0,y+imageHeight*.91,0,y+imageHeight);
-      g.addColorStop(0,'rgba(9,12,18,0)');
-      g.addColorStop(1,'#090c12');
-      if(!detail){
+    if(!detail&&gapY>0){
+      // Fade only the border pixels of the floor and cyc. The photo area
+      // remains isotropic, with both roof and contact patches in frame.
+      for(const bottom of [false,true]){
+        const h0=bottom?y+imageHeight:0;
+        const src=bottom?m.height-2:0;
+        ctx.drawImage(image,0,src,m.width,2,x,h0-(bottom?1:0),imageWidth,gapY+1);
+        const g=ctx.createLinearGradient(0,h0,0,h0+gapY);
+        g.addColorStop(bottom?0:1,'rgba(9,12,18,0)');
+        g.addColorStop(bottom?.88:.12,'#090c12');
         ctx.fillStyle=g;
-        ctx.fillRect(0,y+imageHeight*.91,w,imageHeight*.09+1);
+        ctx.fillRect(0,h0,w,gapY+1);
       }
     }
     root.dataset.frame=String(shown);
@@ -159,6 +195,7 @@ export async function start({params,shotNames,views,forced,progress}) {
     const whole=shown<m.spin;
     $('turnGuide').hidden=!whole;
     for(const b of buttons)b.setAttribute('aria-pressed',String(frameFor(b.dataset.pose)===shown));
+    link3D();
     if(whole){
       const degrees=Math.round(shown*360/m.spin)+'°';
       $('stillAngle').textContent=degrees;
@@ -170,10 +207,12 @@ export async function start({params,shotNames,views,forced,progress}) {
   }
   function fetchFrame(k) {
     if(cache.has(k)||pending.has(k)||failed.has(k)||pending.size>=3)return;
+    const bank=generation;
     const job=decode(k).then(image=>{
-      if(retain(k))cache.set(k,image);
+      if(bank===generation&&retain(k))cache.set(k,image);
       else image.close?.();
     }).catch(()=>{
+      if(bank!==generation)return;
       failed.add(k);
       if(wanted===k){
         play(false);
@@ -181,6 +220,7 @@ export async function start({params,shotNames,views,forced,progress}) {
         $('stillHelp').textContent='画像の読み込みに失敗しました';
       }
     }).finally(()=>{
+      if(bank!==generation)return;
       pending.delete(k);
       refresh();
       warm();
@@ -268,6 +308,60 @@ export async function start({params,shotNames,views,forced,progress}) {
     $('stillZoom').setAttribute('aria-pressed',String(zoom>1.01));
   }
   for(const b of buttons)b.onclick=()=>select(b.dataset.pose);
+  let alertTimer;
+  function notify(message,linger=0){
+    clearTimeout(alertTimer);
+    const banner=$('stillAlert');
+    banner.textContent=message;
+    banner.hidden=false;
+    if(linger)alertTimer=setTimeout(()=>{banner.hidden=true;},linger);
+  }
+  // Read the other lighting only on demand. Keep the old set live until
+  // the replacement frame is ready, including during failed downloads.
+  async function switchLight(){
+    const button=$('stillStage');
+    if(button.disabled)return;
+    button.disabled=true;
+    const key=5-lighting;
+    const title=key===3?'プレミア':'グラファイト';
+    try{
+      notify(title+'を読み込み中');
+      const next=await load(x=>notify(title+'  '+Math.round(x*100)+'%'),key);
+      if(next.m.model!==m.model||next.m.spin!==m.spin||next.m.width!==m.width||
+        next.m.height!==m.height||String(next.m.details)!==String(m.details))
+        throw new Error('The frame sets are from different builds');
+      const first=wanted;
+      const image=await decode(first,next.files);
+      ++generation;
+      pending.clear();
+      failed.clear();
+      for(const img of cache.values())img.close?.();
+      cache.clear();
+      cache.set(first,image);
+      lighting=key;
+      ({m,files}=next);
+      angles=anglesFor(key);
+      updateStage();
+      // The direction still exists after a lighting change. A touch move
+      // during decoding can select another frame, so keep that request too.
+      const lastRequest=wanted;
+      wanted=first;
+      shown=-1;
+      refresh();
+      wanted=lastRequest;
+      refresh();
+      warm();
+      const url=new URL(location.href);
+      url.searchParams.set('stage',root.dataset.stage);
+      try{history.replaceState(null,'',url);}catch{}
+      notify(title,1250);
+    }catch{
+      notify('照明を読み込めませんでした。もう一度お試しください。',3800);
+    }finally{
+      button.disabled=false;
+    }
+  }
+  $('stillStage').onclick=switchLight;
   $('stillMore').onclick=()=>group($('stillParts').hidden);
   $('stillReset').onclick=()=>select('front34');
   $('stillFull').onclick=async()=>{
@@ -336,6 +430,7 @@ export async function start({params,shotNames,views,forced,progress}) {
       request(wrap(position+(e.code==='ArrowLeft'?-1:1)));
     }else if(e.code==='KeyR')select('front34');
     else if(e.code==='KeyU')play(!playing);
+    else if(e.code==='KeyL')switchLight();
     else if(e.code==='KeyH')showButtons($('stillHud').hidden);
     else if(e.code==='Escape')showButtons(true);
     else if(e.code==='Equal'||e.code==='NumpadAdd')magnify(zoom*1.25);
