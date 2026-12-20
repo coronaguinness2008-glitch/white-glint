@@ -70,7 +70,7 @@ export async function start({params,shotNames,views,forced,progress}) {
   root.innerHTML='<canvas aria-label="左右にドラッグして回転。ピンチまたはホイールで拡大" tabindex="0"></canvas>'+
     '<div id="stillHud"><header><div class="stillId">'+
     '<div class="badge" aria-label="GR GT"><b>G</b><b>R</b><i>GT</i></div>'+
-    '<span>360° <b>画像ビュー</b></span></div><div class="stillBar" id="stillTools">'+
+    '<span>360° <b>画像ビュー</b></span><a id="freeStudio" href="model.html" title="自由視点で3Dモデルを開く">自由視点 ↗</a></div><div class="stillBar" id="stillTools">'+
     action('stillStage','lighting','照明の切り替え')+
     action('stillPlay','play','自動回転')+action('stillZoom','magnifier','拡大')+
     action('stillReset','reset','リセット')+action('stillFull','fullscreen','全画面')+
@@ -99,13 +99,24 @@ export async function start({params,shotNames,views,forced,progress}) {
     control.innerHTML=icon('lighting')+'<span>'+(premiere?'プレミア':'グラファイト')+'</span>';
   }
   function link3D(){
-    if(!forced||!navigator.gpu||shown<0)return;
+    if(shown<0)return;
+    const preset=buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.pose;
+    // Keep the actual turntable azimuth when switching to continuous orbit.
+    const orbit=new URLSearchParams();
+    if(shown<m.spin)orbit.set('angle',String(shown*360/m.spin));
+    else if(preset==='doors')orbit.set('doors','open');
+    else {
+      const detail={top:'top',cockpit:'driver',driver:'driver',wheel:'wheel',gill:'duct',
+        light:'optic',scoop:'scoop',diffuser:'pipes'}[preset];
+      if(detail)orbit.set('view',detail);
+    }
+    $('freeStudio').href='model.html'+(orbit.size?'?'+orbit:'');
+    if(!forced||!navigator.gpu)return;
     const live=new URLSearchParams(params);
     live.delete('gallery');
     live.set('stage',root.dataset.stage);
     live.delete('doors');
     live.delete('angle');
-    const preset=buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.pose;
     live.set('view',preset&&preset!=='doors'?preset:'front34');
     if(preset==='doors')live.set('doors','both');
     if(!preset&&shown<m.spin)live.set('angle',String(shown*360/m.spin));

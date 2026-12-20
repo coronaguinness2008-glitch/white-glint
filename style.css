@@ -360,3 +360,23 @@ dialog .sources a{color:inherit}
 #stillStage span{margin-left:.34rem;min-width:6.15em;text-align:left}
 @media(max-width:770px),(orientation:portrait){#stillStage span{display:none}}
 
+
+#freeStudio {
+  display:inline-flex;align-items:center;min-height:max(2.25rem,32px);pointer-events:auto;
+  padding:.35rem .86rem;font-size:max(.87rem,11px);font-weight:650;border-radius:1.4rem;
+  color:white;background:#141921b5;border:1px solid #ffffff65;text-decoration:none
+}
+#freeStudio:hover,#freeStudio:focus-visible{color:#0d1116;background:#f6f8fb}
+@media (max-width:815px) and (orientation:landscape) {
+  #stillHud .stillId{gap:.8rem}
+  #stillHud .stillId>span{display:none}
+}
+@media (max-width:349px) {
+  #stillHud .stillId{gap:.72rem}
+  #stillHud .stillId>span{padding-left:.6rem}
+  #stillHud .stillId>span b{display:none}
+}
+@media (max-width:490px) {
+  #previewControls a{font-size:11px;margin-left:.42rem}
+}
+
