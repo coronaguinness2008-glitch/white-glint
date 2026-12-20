@@ -380,3 +380,23 @@ dialog .sources a{color:inherit}
   #previewControls a{font-size:11px;margin-left:.42rem}
 }
 
+
+#meter{display:flex;gap:1rem;align-items:center;padding:.34rem 0 .84rem;color:#f5f7fa}
+#meter label{font-size:max(12px,.8rem);white-space:nowrap;line-height:1.35}
+#evValue{margin-left:.53rem;display:inline-block;color:#c5ced7;min-width:4.6em;font-variant-numeric:tabular-nums}
+#exposure{min-width:64px;flex:1;accent-color:#fff;height:32px;cursor:ew-resize;touch-action:pan-y;margin:0}
+#evReset{font-size:max(11px,.72rem);white-space:nowrap;padding:.54rem .77rem;background:#ffffff12;border:1px solid #ffffff19;border-radius:.5rem}
+@media(max-width:475px){
+  #meter{gap:.7rem}#evValue{display:block;margin:.1rem 0 0}#evReset{padding:.52rem .55rem}
+}
+/* Retain dialog layout during EV changes to avoid moving the slider. */
+dialog.metering,dialog.metering::backdrop{
+  background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;
+}
+dialog.metering>:not(#meter){opacity:0;pointer-events:none}
+dialog.metering #meter{
+  background:#0b0e14e8;border-radius:.7rem;
+  box-shadow:0 0 0 .65rem #0b0e14e8;padding-bottom:.34rem;margin-bottom:.5rem;
+}
+body:has(dialog.metering[open]) #hud{visibility:hidden}
+

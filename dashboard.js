@@ -2,6 +2,10 @@
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), body=document.body, menu=$('settingsPanel');
 const params=new URLSearchParams(location.search);
+// Keep the executable and its packed shaders on the same release, even
+// when an earlier visit left a copy of one resource in the HTTP cache.
+const releaseQuery=new URL(document.currentScript.src).search;
+const releaseFile=name=>name+releaseQuery;
 window.shotID=['','studio','rear','straight','braking','sector3'].indexOf(params.get('shot')||'');
 if(shotID<0)window.shotID=0;
 window.shotSamples=Math.max(1,Math.min(16,Number(params.get('samples'))||2));
@@ -27,6 +31,50 @@ const input={gas:0,brake:0,steer:0,hand:false};
 const label=(id,s)=>{if($(id).textContent!==String(s))$(id).textContent=s;};
 const icon=(id,key)=>$(id).querySelector('use').setAttribute('href','#'+key);
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
+// Exposure belongs to the HDR scene, not a CSS filter on the canvas.
+// A shared link may specify EV without writing to the visitor's preferences.
+window.forceStandardRange=params.get('display')==='sdr';
+const evKey='grgt.exposure.v1';
+function applyExposure(value,save=false){
+  const stops=Number.isFinite(value)?Math.round(clamp(value,-1.5,2)*10)/10:0;
+  const text=(stops>0?'+':'')+stops.toFixed(1)+' EV';
+  window.exposureGain=2**stops;
+  const slider=$('exposure');
+  slider.value=String(stops);
+  slider.setAttribute('aria-valuetext',text);
+  label('evValue',text);
+  if(save){
+    try{localStorage.setItem(evKey,String(stops));}catch{}
+    if(params.has('ev')){
+      const url=new URL(location.href);
+      url.searchParams.delete('ev');
+      try{history.replaceState(history.state,'',url);params.delete('ev');}catch{}
+    }
+  }
+}
+let initialEV=0;
+if(params.has('ev'))initialEV=Number(params.get('ev'));
+else if(!shotID)try{initialEV=Number(localStorage.getItem(evKey));}catch{}
+applyExposure(initialEV);
+// Reveal the unfiltered scene while adjusting. Leave the slider exactly
+// under the finger, including in a scrolled landscape dialog.
+let previewTimer=0;
+function meterPreview(hold=false){
+  clearTimeout(previewTimer);
+  menu.classList.add('metering');
+  if(!hold)previewTimer=setTimeout(()=>menu.classList.remove('metering'),850);
+}
+const meterSlider=$('exposure');
+meterSlider.addEventListener('pointerdown',()=>meterPreview(true));
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  window.addEventListener(type,()=>{if(menu.classList.contains('metering'))meterPreview();});
+}
+window.addEventListener('blur',()=>menu.classList.remove('metering'));
+meterSlider.oninput=e=>{
+  applyExposure(e.currentTarget.valueAsNumber,true);
+  meterPreview(e.currentTarget.matches(':active'));
+};
+$('evReset').onclick=()=>{applyExposure(0,true);meterPreview();};
 const names=['Chase','Hood','Bumper','Trackside','Orbit'];
 const views=['正面','斜め前','後ろ','斜め後ろ','自由視点','側面','上面','室内','ホイール','ヘッドライト','ボンネット','ディフューザー','運転席','フェンダーダクト'];
 let backdrop=0, currentSource=-1, nextView=0;
@@ -63,7 +111,7 @@ const descriptions={
 };
 function showView(view){
   if(!Object.hasOwn(descriptions,view))return;
-  $('cover').src=view+'.webp';
+  $('cover').src=releaseFile(view+'.webp');
   $('cover').alt=descriptions[view];
   $('cover').dataset.view=view;
   for(const b of document.querySelectorAll('[data-view][aria-pressed]')){
@@ -138,6 +186,7 @@ if(params.get('gallery')==='1'){
 }
 window.Module={
   canvas,
+  locateFile:(path,prefix)=>(prefix||'')+releaseFile(path),
   setStatus(s){
     if(!navigator.gpu)return;
     const match=s.match(/(\d+)\s*\/\s*(\d+)/);
@@ -179,8 +228,9 @@ function resetInput(){
 }
 function showMenu(){
   resetInput();holdMenu=!studio&&!paused;
+  menu.classList.remove('metering');
   if(holdMenu)command(13);
-  menu.showModal();
+  menu.showModal();menu.scrollTop=0;
 }
 menu.onclose=()=>{if(holdMenu)command(13);holdMenu=false;};
 $('menuOpen').onclick=showMenu;
@@ -421,7 +471,7 @@ window.dashboard=d=>{
   toggle('absLabel',d[18]);toggle('tcsLabel',d[19]);toggle('autoLabel',pace);toggle('soundLabel',d[28]);
   label('qualityLabel',quality?'Ultra · Max graphics':'Performance · 60 FPS');
   label('lightLabel',weather[light]);label('gearLabel',d[17]?'Manual':'Auto');
-  label('hardware','WebGPU  /  '+canvas.width+' × '+canvas.height+'  /  '+d[37].toFixed(1)+' fps');
+  label('hardware','WebGPU  /  '+canvas.width+' × '+canvas.height+'  /  '+d[37].toFixed(1)+' fps  /  '+(window.displayProfile||'sRGB'));
   if(processor){
     processor.port.postMessage([d[2],d[10],d[26],d[0]/3.6,d[23],d[24],d[25],d[27],!!d[28]&&!paused&&!studio]);
   }
@@ -444,7 +494,7 @@ async function startEngine(){
     }
   }catch{return failure(unavailable);}
   const engine=document.createElement('script');
-  engine.src='engine.js';
+  engine.src=releaseFile('engine.js');
   engine.onerror=()=>failure(loadError);
   window.addEventListener('unhandledrejection',event=>{
     if(!active&&/engine\.(data|wasm)|network|failed to fetch/i.test(String(event.reason)))failure(loadError);

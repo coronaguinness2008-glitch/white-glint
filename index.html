@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="barlow.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=daylight6">
 <title>GR GT · Fuji Speedway</title>
 </head>
 <body>
@@ -121,6 +121,11 @@
 </main>
 <dialog id="settingsPanel">
   <div class="title"><strong>Drive settings</strong><button id="menuClose" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div id="meter" lang="ja">
+    <label for="exposure">明るさ <output id="evValue" for="exposure">0.0 EV</output></label>
+    <input id="exposure" type="range" min="-1.5" max="2" value="0" step="0.1" aria-label="露出補正">
+    <button id="evReset" type="button">標準に戻す</button>
+  </div>
   <div class="options">
     <button data-act="4">Graphics <em id="qualityLabel">Ultra</em></button>
     <button data-act="3">Lighting <em id="lightLabel">Morning</em></button>
@@ -166,6 +171,6 @@
     <noscript><img id="staticCover" src="circuit.webp" alt="夕方の富士スピードウェイを走るGR GT">走行にはJavaScriptとWebGPU対応のブラウザが必要です。</noscript>
   </section>
 </div>
-<script src="dashboard.js"></script>
+<script src="dashboard.js?v=daylight6"></script>
 
 </body></html>
