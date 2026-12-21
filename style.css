@@ -70,13 +70,26 @@ nav .quality{min-width:3.72rem;text-transform:uppercase;font-size:.67rem;letter-
 .touch .assist{font-size:.568rem}
 .touch #mapBox{right:var(--safeX);left:auto;top:calc(var(--safeY) + 3.58rem);width:11rem;bottom:auto}
 #steerWrap,#pedals{position:absolute;bottom:var(--safeY)}
-#steerWrap{left:var(--safeX);width:clamp(172px,24vw,24rem);text-align:center}
-#controls button,#steer{background-color:#161a2078;border:1px solid #fff6;backdrop-filter:blur(5px);box-shadow:0 .11rem .38rem #0002,inset 0 0 0 .12rem #0002}
-#steerWrap button{font-size:1.25rem;border-radius:50%;width:max(3.06rem,40px);height:max(3.06rem,40px);vertical-align:middle;margin:0 .19rem}
-#steerWrap #hand{font-size:.82rem}
-#steer{height:max(4.2rem,60px);position:relative;display:flex;justify-content:space-between;align-items:center;padding:0 8%;font-size:1.82rem;line-height:1;border-radius:4rem;pointer-events:auto;margin-top:.73rem;touch-action:none}
-#steer::before{content:"";position:absolute;top:50%;height:2px;background:#fff4;left:21%;right:21%}
-#steer i{position:absolute;width:.4rem;height:49%;top:26%;left:calc(50% - .2rem);background:white;border-radius:2rem}
+#steerWrap{left:var(--safeX);width:clamp(116px,min(25vw,37vh),340px)}
+#paddles{display:flex;justify-content:center;gap:.38rem;align-items:center}
+#controls button,#steerSlider{background-color:#161a2078;border:1px solid #fff6;backdrop-filter:blur(5px);box-shadow:0 .11rem .38rem #0002,inset 0 0 0 .12rem #0002}
+#paddles button{font-size:1.25rem;border-radius:50%;width:max(3.06rem,40px);height:max(3.06rem,40px);padding:0}
+#paddles #hand{font-size:.82rem}
+#steer,#steerSlider{pointer-events:auto;touch-action:none;cursor:grab;-webkit-touch-callout:none}
+#steer{aspect-ratio:1;margin-top:.48rem;border-radius:50%;filter:drop-shadow(0 .25rem .35rem #0005)}
+#steer svg{display:block;width:100%;height:100%;pointer-events:none}
+#steer.held{cursor:grabbing}
+#steer:focus-visible,#steerSlider:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#wheelRing{transform-origin:100px 100px;transition:transform .165s ease-out}
+#steer.held #wheelRing{transition:none}
+#steer.held circle:first-child{stroke-opacity:.96}
+#steerSlider{display:none;height:max(4.2rem,60px);position:relative;justify-content:space-between;align-items:center;padding:0 8%;font-size:1.82rem;line-height:1;border-radius:4rem;margin-top:.73rem}
+#steerSlider::before{content:"";position:absolute;top:50%;height:2px;background:#fff4;left:21%;right:21%}
+#steerSlider i{position:absolute;width:.4rem;height:49%;top:26%;left:50%;transform:translateX(-50%);background:white;border-radius:2rem}
+.sliderSteering #steer{display:none}
+.sliderSteering #steerWrap{width:clamp(150px,24vw,24rem)}
+.sliderSteering #steerSlider{display:flex}
+@media(prefers-reduced-motion:reduce){#wheelRing{transition:none}}
 #pedals{right:var(--safeX);display:flex;align-items:flex-end;gap:.73rem}
 #pedals button{font-size:.79rem;letter-spacing:.11em;border-radius:1.15rem;position:relative;width:clamp(66px,8vw,8.6rem);height:max(86px,19vh);align-items:flex-end;padding-bottom:1.1rem;overflow:hidden;background-image:linear-gradient(0deg,#ffffff99 var(--pressure,0%),transparent var(--pressure,0%))}
 #pedals button::before{content:"";position:absolute;top:1.18rem;width:47%;height:41%;background:repeating-linear-gradient(90deg,#fff7 0 .13rem,transparent .13rem 20%);transform:skew(-9deg)}
@@ -169,8 +182,8 @@ nav button{height:2.55rem}
 .touch #mapBox{width:8.55rem;top:3.61rem}
 #speedBox{font-size:.9rem}
 .touch .readout b{font-size:3rem}
-#steer{height:52px}
-#steerWrap button{height:36px;width:36px}
+#steerSlider{height:52px}
+#paddles button{height:36px;width:36px}
 #status{top:3.75rem}
 #hud .assist{display:none}
 #cameras button{padding:.4rem .78rem}
@@ -180,8 +193,9 @@ nav button{height:2.55rem}
 .location{display:none}
 nav button{padding:.4rem}
 #mode span{display:none}
-#steerWrap{width:34vw;min-width:122px}
-#steerWrap button{margin:0 .07rem;width:32px;height:32px}
+#paddles button{width:34px;height:34px}
+#paddles{gap:3px}
+.sliderSteering #steerWrap{width:max(120px,32vw)}
 #pedals{gap:.38rem}
 #pedals button{width:13.4vw}
 #cameras button{padding:0 .72rem}
@@ -190,13 +204,74 @@ nav button{padding:.4rem}
 @media(orientation:portrait){
 .touch #speedBox{bottom:28vh}
 .touch .readout b{font-size:4.25rem}
-#steerWrap{width:45vw}
+#steerWrap,.sliderSteering #steerWrap{width:clamp(116px,min(44vw,24vh),300px)}
+#paddles button{width:clamp(34px,10vw,52px);height:clamp(34px,10vw,52px)}
+#paddles{gap:1.25vw}
 #pedals button{height:16vh}
 #pedals #throttle{height:20vh}
 }
 
 #pedals button:active{box-shadow:0 0 1.25rem #ffffff28,inset 0 0 0 .12rem #ffffff5e}
 #inPit.fast{background:#be0e26de}
+/* In the driver view the speed and transmission already sit behind the rim.
+   Keep the extra readout over the console, clear of both thumb zones. */
+.cockpit #cameraCycle{background:#ffffff21}
+/* The physical left mirror sits just above the thumb area. Keep both
+   its sightline and the digital speedometer clear in landscape. */
+@media(orientation:landscape) and (min-aspect-ratio:3/2){
+  .cockpit:not(.sliderSteering) #steerWrap{left:max(7.8vw,var(--safeX))}
+  .cockpit:not(.sliderSteering) #paddles{position:absolute;left:calc(100% + .8rem);top:50%;transform:translateY(-50%);flex-direction:column-reverse}
+  .cockpit:not(.sliderSteering) #steer{margin:0}
+}
+.cockpit.touch #speedBox{width:clamp(92px,14vw,10rem);left:67%;bottom:var(--safeY);background:#10151ab0;border:1px solid #ffffff24;padding:.38rem .56rem;border-radius:.64rem}
+.cockpit.touch .readout b{font-size:2.1rem}
+.cockpit.touch .trans{padding:0 0 0 .52rem}
+.cockpit.touch .trans b{font-size:1.4rem}
+.cockpit.touch #gauge,.cockpit.touch .readout{gap:.44rem}
+.cockpit.touch .assist,.cockpit.touch .trans small{display:none}
+@media(max-width:720px) and (orientation:landscape){
+  .cockpit.touch #speedBox{left:61.5%;width:86px}
+  .cockpit.touch .readout b{font-size:1.8rem}
+}
+@media(max-width:555px) and (orientation:landscape){
+  .cockpit.touch #speedBox{left:50%}
+  .touch:not(.cockpit) #speedBox{width:23vw}
+  .touch:not(.cockpit) #gauge{gap:.4rem}
+  .touch:not(.cockpit) .readout b{font-size:2.36rem}
+}
+@media(orientation:portrait){
+  .cockpit.touch #speedBox{left:auto;right:var(--safeX);transform:none;bottom:calc(var(--safeY) + 22vh)}
+}
+@media(max-height:312px) and (orientation:landscape){
+  .touch .splits,.touch #best{display:none}
+  .touch #steerWrap{width:108px}
+  .touch #paddles button{width:32px;height:32px}
+  .touch #paddles{gap:3px}
+}
+#driveOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-bottom:.5rem}
+#driveOptions button,#installApp{background:#ffffff13;font-size:max(.79rem,12px);padding:.74rem .85rem;min-height:42px;touch-action:pan-y;gap:.55rem;line-height:1.4}
+#driveOptions button svg,#installApp svg{flex:none;width:max(1.25rem,16px);height:max(1.25rem,16px)}
+#driveOptions em,#installStatus{margin-left:auto;font-size:max(.75rem,11px);color:#cbd2de;font-style:normal}
+#driveOptions button[aria-pressed=true]{box-shadow:inset 0 -2px var(--red)}
+#installBox{margin:0 0 1rem}
+#installApp{width:100%;border:1px solid #ffffff29;background:#ffffff0d}
+#installHint{margin-top:.55rem;color:#c4ccd9;font-size:max(.8rem,12px);padding:.65rem 1rem;line-height:1.65}
+#settingsPanel .options button{font-size:max(12px,.75rem);min-height:40px}
+#settingsPanel .options em{font-size:max(11px,.72rem)}
+#menuClose{min-width:36px;min-height:36px;touch-action:pan-y}
+#settingsPanel{scrollbar-color:#ffffff52 transparent;scrollbar-width:thin}
+#settingsPanel .title{margin-bottom:.48rem}
+#settingsPanel p{font-size:max(.77rem,11px);line-height:1.7}
+@media(max-width:420px){
+  #driveOptions button{padding:.63rem .64rem;gap:.35rem}
+  #driveOptions button svg{display:none}
+  #driveOptions em{font-size:10.5px}
+  #installApp{padding:.74rem}
+}
+@media(max-width:349px){
+  #settingsPanel{padding:1rem}
+  #driveOptions button{font-size:11px}
+}
 
 dialog .sources{display:block;margin-top:.55rem;color:#aaaeb5}
 dialog .sources a{color:inherit}
@@ -399,4 +474,51 @@ dialog.metering #meter{
   box-shadow:0 0 0 .65rem #0b0e14e8;padding-bottom:.34rem;margin-bottom:.5rem;
 }
 body:has(dialog.metering[open]) #hud{visibility:hidden}
+
+
+#cover[data-view=cockpit]{object-position:center}
+#saveDrive{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;margin-top:.45rem;padding:.61rem .86rem;font-size:max(12px,.8rem);background:#fff1;touch-action:pan-y}
+#saveDrive:disabled{cursor:default;color:#c2cad6}
+#saveStatus{font-size:max(11px,.71rem);color:#cbd2de}
+#installApp.available{background:#f4f7fb;color:#11151d;font-weight:650}
+#installLanding{position:absolute;inset:0;display:flex;align-items:safe center;isolation:isolate;background:#090c11;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=drive7") 72% 58%/cover no-repeat}
+.installContent{width:min(40vw,29rem);margin-left:max(5vw,var(--safeX));padding:var(--safeY) 0}
+.installIdentity,.playLinks,.playLinks a{display:flex;align-items:center}
+.installIdentity{gap:1.21rem;margin-bottom:1.79rem}
+.installIdentity img{width:4.3rem;height:4.3rem;border-radius:22%;box-shadow:0 0 0 1px #ffffff46,0 .34rem 1rem #0005}
+.installIdentity h1{margin:0 0 .28rem;font:italic 700 3.39rem/.92 Barlow,sans-serif;letter-spacing:.017em}
+.installIdentity strong{font-size:max(10px,.74rem);letter-spacing:.24em}
+#installLanding button,#installLanding a{border-radius:.71rem;font-size:max(13px,.91rem);min-height:max(44px,2.8rem);padding:.74rem 1.04rem;text-decoration:none}
+#installLanding #installApp{color:#101318;background:#f5f7fb;font-weight:680}
+#installLanding #installStatus{color:#586272}
+#installLanding #installHint{padding:.48rem .14rem .69rem;color:#e4e9f2;line-height:1.75;font-size:max(13px,.85rem);text-shadow:var(--shade)}
+#installLanding #saveDrive{background:#151b24bc;border:1px solid #ffffff3d}
+#installLanding #installBox{margin:0 0 .52rem}
+.playLinks{gap:.53rem}
+.playLinks a{gap:.55rem;flex:1 0 auto;justify-content:center;color:#f7f9fc;background:#151b24bc;border:1px solid #ffffff3d}
+#playNow{background:#f01232;border-color:transparent;font-weight:640}
+#playNow svg{fill:none;stroke:currentColor;stroke-width:1.78;width:1.35rem;height:1.35rem}
+#installNote{display:block;margin-top:.93rem;color:#b0b7c4;font-size:max(11px,.7rem);line-height:1.6;text-shadow:var(--shade)}
+@media(max-height:460px) and (orientation:landscape){
+  .installContent{width:min(46vw,378px);padding:12px 0}
+  .installIdentity{margin-bottom:1rem;gap:.86rem}
+  .installIdentity img{width:3.44rem;height:3.44rem}
+  .installIdentity h1{font-size:2.55rem}
+  #installLanding button,#installLanding a{min-height:38px;padding:.62rem .75rem;font-size:12px}
+  #installLanding #installHint{font-size:12px;line-height:1.55;padding:.16rem .14rem .38rem}
+  #installNote{margin-top:.67rem}
+}
+@media(max-aspect-ratio:6/5){
+  #installLanding{align-items:flex-start}
+  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=drive7") 100% 60%/cover no-repeat}
+  .installContent{width:min(88vw,32rem);margin:min(74vw,40vh) auto 0;padding:0 0 var(--safeY)}
+  .installIdentity{margin-bottom:1.56rem}
+  #installLanding #installHint{font-size:13px}
+  #installLanding button,#installLanding a{min-height:46px}
+}
+@media(max-width:359px){
+  #installLanding button,#installLanding a{padding:.67rem;font-size:12px}
+  .installContent{margin-top:min(68vw,36vh)}
+}
 

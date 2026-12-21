@@ -1,0 +1,27 @@
+{
+  "name": "GR GT · Fuji Speedway",
+  "short_name": "GR GT",
+  "description": "GR GTで富士スピードウェイをドライブ。ハンドル操作と運転席視点が楽しめる非公式3Dシミュレーター。",
+  "lang": "ja",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#121416",
+  "background_color": "#090b0e",
+  "categories": ["games", "sports"],
+  "prefer_related_applications": false,
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "運転席から走る", "url": "./?camera=cockpit", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "ガレージを開く", "url": "./?mode=studio", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ],
+  "screenshots": [
+    {"src": "circuit.webp", "sizes": "1920x1080", "type": "image/webp", "form_factor": "wide", "label": "夕暮れの富士スピードウェイを走行"},
+    {"src": "cockpit.webp", "sizes": "900x1600", "type": "image/webp", "form_factor": "narrow", "label": "運転席から見たホームストレート"}
+  ]
+}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -8,9 +8,15 @@
 <meta property="og:title" content="GR GT · Fuji Speedway">
 <meta property="og:description" content="ブラウザで富士スピードウェイをドライブ。走行モードとスタジオでGR GTを楽しめます。">
 <meta property="og:type" content="website">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GR GT">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="barlow.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=daylight6">
+<link rel="stylesheet" href="style.css?v=drive7">
 <title>GR GT · Fuji Speedway</title>
 </head>
 <body>
@@ -43,14 +49,14 @@
       <div class="badge" aria-label="GR GT"><b>G</b><b>R</b><i>GT</i></div>
       <div class="location"><strong id="venue">FUJI SPEEDWAY</strong><span id="place">Main Straight</span></div>
     </div>
-    <nav aria-label="Quick controls">
-      <button data-act="1" id="mode" title="Switch mode · Tab"><svg><use href="#studio"/></svg><span>Studio</span></button>
-      <button data-act="4" class="quality" title="Graphics quality · G">Ultra</button>
-      <button data-act="3" id="weather" class="track" aria-label="Change weather" title="Lighting · L"><svg><use href="#sun"/></svg></button>
+    <nav aria-label="操作と表示">
+      <button data-act="1" id="mode" title="走行とガレージの切替 · Tab"><svg><use href="#studio"/></svg><span>Studio</span></button>
+      <button data-act="4" class="quality" title="画質 · G">Ultra</button>
+      <button data-act="3" id="weather" class="track" aria-label="天候切替" title="天候 · L"><svg><use href="#sun"/></svg></button>
       <button data-act="22" id="stage" class="gallery" lang="ja" aria-label="撮影環境を変更" title="撮影環境 · L"><svg><use href="#lighting"/></svg><span id="stageName">ガレージ</span></button>
-      <button class="track" data-act="2" title="Camera · C" aria-label="Change camera"><svg><use href="#camera"/></svg></button>
-      <button id="menuOpen" title="Controls and settings" aria-label="Controls and settings"><svg><use href="#settings"/></svg></button>
-      <button data-act="13" id="pauseButton" class="track" title="Pause · P" aria-label="Pause or resume"><svg><use href="#pause"/></svg></button>
+      <button id="cameraCycle" class="track" data-act="2" title="視点切替 · C" aria-label="視点切替"><svg><use href="#camera"/></svg></button>
+      <button id="menuOpen" title="設定" aria-label="設定"><svg><use href="#settings"/></svg></button>
+      <button data-act="13" id="pauseButton" class="track" title="一時停止 · P" aria-label="一時停止または再開"><svg><use href="#pause"/></svg></button>
       <button data-act="11" class="gallery" title="Hide HUD · H" aria-label="Hide display"><svg><use href="#hide"/></svg></button>
     </nav>
   </header>
@@ -76,12 +82,39 @@
   </div>
   <div id="controls" class="track">
     <div id="steerWrap">
-      <button data-act="6" title="Shift down">−</button><button id="hand" title="Handbrake">HB</button><button data-act="7" title="Shift up">+</button>
-      <div id="steer" aria-label="Steer left and right"><span>‹</span><i></i><span>›</span></div>
+      <div id="paddles">
+        <button data-act="6" title="Shift down" aria-label="シフトダウン">−</button>
+        <button id="hand" title="Handbrake" aria-label="ハンドブレーキ">HB</button>
+        <button data-act="7" title="Shift up" aria-label="シフトアップ">+</button>
+      </div>
+      <div id="steer" role="slider" tabindex="0" aria-label="ハンドル" aria-valuemin="-135" aria-valuemax="135" aria-valuenow="0" aria-valuetext="中央" aria-describedby="driveHelp">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="rimLight" x1="0" x2=".21" y1="0" y2="1">
+              <stop stop-color="#ffffff" stop-opacity=".94"/><stop offset=".5" stop-color="#c8d1dc" stop-opacity=".58"/><stop offset="1" stop-color="#f2f6ff" stop-opacity=".8"/>
+            </linearGradient>
+            <linearGradient id="rimHub" x2="0" y2="1"><stop stop-color="#404750"/><stop offset="1" stop-color="#101319"/></linearGradient>
+          </defs>
+          <g id="wheelRing">
+            <circle cx="100" cy="100" r="83" fill="#060b13" fill-opacity=".16" stroke="#0c1017" stroke-width="25" stroke-opacity=".75"/>
+            <g stroke="url(#rimLight)" fill="none" stroke-width="1.7">
+              <circle cx="100" cy="100" r="95.5"/><circle cx="100" cy="100" r="70.5"/>
+              <path d="M32 69Q19 100 32 132M168 69Q181 100 168 132" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M46 39Q100 -6 154 39" stroke-opacity=".44" stroke-width="2"/>
+            </g>
+            <path d="M30 82L74 86Q100 89 126 86L170 82V107L131 117Q118 121 114 140L110 171H90L86 140Q82 121 69 117L30 107Z" fill="#0d131b" fill-opacity=".85" stroke="url(#rimLight)" stroke-width="1.6"/>
+            <path d="M41 94L64 97M159 94L136 97M100 142V160" fill="none" stroke="#b4bfca" stroke-linecap="round" stroke-width="3"/>
+            <circle cx="100" cy="100" r="32" fill="url(#rimHub)" stroke="url(#rimLight)" stroke-width="1.4"/>
+            <path d="M100 94H87L84 106H97L98.5 100H92M104 94H118M111 94L108 106" stroke="#f9fbff" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+            <path d="M94 4.7Q100 4.1 106 4.7L104.5 29.5Q100 29.1 95.5 29.5Z" fill="#ff2542" stroke="#ffb7bc" stroke-width=".7"/>
+          </g>
+        </svg>
+      </div>
+      <div id="steerSlider" role="slider" tabindex="0" aria-label="左右のステアリング" aria-valuemin="-135" aria-valuemax="135" aria-valuenow="0" aria-valuetext="中央"><span>‹</span><i></i><span>›</span></div>
     </div>
     <div id="pedals">
-      <button id="brake">BRK</button>
-      <button id="throttle">GAS</button>
+      <button id="brake" aria-label="ブレーキ">BRK</button>
+      <button id="throttle" aria-label="アクセル">GAS</button>
     </div>
   </div>
   <div id="showroom" class="gallery" lang="ja">
@@ -117,37 +150,66 @@
     </div>
   </div>
   <div id="status" aria-live="polite"></div>
-  <div id="paused" hidden><strong>PAUSED</strong><button data-act="13">Resume</button></div>
+  <div id="paused" hidden><strong>PAUSED</strong><button data-act="13">再開</button></div>
 </main>
 <dialog id="settingsPanel">
-  <div class="title"><strong>Drive settings</strong><button id="menuClose" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div class="title"><strong>設定</strong><button id="menuClose" aria-label="閉じる"><svg><use href="#close"/></svg></button></div>
   <div id="meter" lang="ja">
     <label for="exposure">明るさ <output id="evValue" for="exposure">0.0 EV</output></label>
     <input id="exposure" type="range" min="-1.5" max="2" value="0" step="0.1" aria-label="露出補正">
     <button id="evReset" type="button">標準に戻す</button>
   </div>
+  <div id="driveOptions" class="track">
+    <button id="driveView" type="button" aria-pressed="false"><svg><use href="#camera"/></svg>運転席視点 <em>オフ</em></button>
+    <button id="steeringStyle" type="button"><svg><use href="#drive"/></svg>操舵 <em>ハンドル</em></button>
+  </div>
+  <div id="installBox">
+    <button type="button" id="installApp" aria-controls="installHint" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
+      <span id="installTitle">スマホにインストール</span>
+      <span id="installStatus"></span>
+    </button>
+    <div id="installHint" role="status" hidden></div>
+    <button type="button" id="saveDrive" hidden>
+      <span>走行データを保存</span><span id="saveStatus" aria-live="polite">約39 MB</span>
+    </button>
+  </div>
   <div class="options">
-    <button data-act="4">Graphics <em id="qualityLabel">Ultra</em></button>
-    <button data-act="3">Lighting <em id="lightLabel">Morning</em></button>
-    <button data-act="10">Transmission <em id="gearLabel">Auto</em></button>
-    <button data-act="8">ABS <em id="absLabel">On</em></button>
-    <button data-act="9">Traction control <em id="tcsLabel">On</em></button>
-    <button data-act="21">Audio <em id="soundLabel">On</em></button>
-    <button id="tilt">Tilt steering <em>Off</em></button>
-    <button id="touch">Touch pedals <em>Auto</em></button>
-    <button id="screen">Fullscreen <em><svg><use href="#fullscreen"/></svg></em></button>
-    <button id="wake">Keep awake <em>Off</em></button>
-    <button data-act="12">Autodrive <em id="autoLabel">Off</em></button>
-    <button data-act="11">Hide display <em>H</em></button>
-    <button data-act="5">Reset position <em>R</em></button>
-    <button data-act="20">Return to grid <em>Home</em></button>
+    <button data-act="4">画質 <em id="qualityLabel">Ultra</em></button>
+    <button data-act="3">照明 <em id="lightLabel">Morning</em></button>
+    <button data-act="10">変速 <em id="gearLabel">Auto</em></button>
+    <button data-act="8">ABS <em id="absLabel">オン</em></button>
+    <button data-act="9">トラクション制御 <em id="tcsLabel">オン</em></button>
+    <button data-act="21">サウンド <em id="soundLabel">オン</em></button>
+    <button id="tilt">傾きで操舵 <em>オフ</em></button>
+    <button id="touch">タッチ操作 <em>自動</em></button>
+    <button id="screen">全画面 <em><svg><use href="#fullscreen"/></svg></em></button>
+    <button id="wake">スリープ防止 <em>オフ</em></button>
+    <button data-act="12">自動走行 <em id="autoLabel">Off</em></button>
+    <button data-act="11">操作表示を隠す <em>H</em></button>
+    <button data-act="5">位置をリセット <em>R</em></button>
+    <button data-act="20">スタート地点へ <em>Home</em></button>
   </div>
   <p class="gallery" lang="ja">ドラッグで回転、ピンチかホイールで拡大できます。2本指または右ドラッグで表示位置を調整。Cで視点、Lで照明、O・Iで左右のドア、Uで自動回転、Hで表示の切替。画面をタップすると操作ボタンが戻ります。</p>
-  <p class="track">WASD / arrows to drive · Space for handbrake · Q / E to shift · C for camera · Tab for studio · H to show the display. Drag to orbit and pinch to zoom. Tap the canvas to restore a hidden display.</p>
+  <p class="track" id="driveHelp">左のハンドルの縁を指で回して操舵。離すと中央に戻ります。中心を左右にドラッグしても操作できます。カメラボタンか C で視点切替、F で運転席と追走を切替。WASD・矢印で走行、スペースでハンドブレーキ、Q / E で変速、Tab でガレージ、H で表示切替。画面をタップすると操作ボタンが戻ります。</p>
   <small id="hardware"></small>
   <small class="sources"><a href="model.html" lang="ja">GR GT 自由視点とモデル保存</a></small>
   <small class="sources">Map © OpenStreetMap contributors · Elevation GSI / Terrain Tiles · <a href="CREDITS.txt" target="_blank" rel="noopener">Credits</a></small>
 </dialog>
+<main id="installLanding" hidden>
+  <div class="installContent">
+    <div class="installIdentity">
+      <img src="icon-192.png" alt="" width="56" height="56">
+      <div><h1>GR GT</h1><strong>FUJI SPEEDWAY</strong></div>
+    </div>
+    <div id="installActions"></div>
+    <div class="playLinks">
+      <a id="playNow" href="./?camera=cockpit&amp;v=drive7"><svg><use href="#drive"/></svg>運転席から走る</a>
+      <a href="./?mode=studio&amp;v=drive7">ガレージ</a>
+    </div>
+    <small id="installNote">走行にはWebGPU対応のブラウザが必要です。</small>
+  </div>
+</main>
 <div id="loading" lang="ja">
   <img id="cover" alt="GR GT" fetchpriority="high">
   <section>
@@ -171,6 +233,7 @@
     <noscript><img id="staticCover" src="circuit.webp" alt="夕方の富士スピードウェイを走るGR GT">走行にはJavaScriptとWebGPU対応のブラウザが必要です。</noscript>
   </section>
 </div>
-<script src="dashboard.js?v=daylight6"></script>
+<script src="install.js?v=drive7"></script>
+<script src="dashboard.js?v=drive7"></script>
 
 </body></html>

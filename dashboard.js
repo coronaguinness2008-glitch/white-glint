@@ -6,12 +6,13 @@ const params=new URLSearchParams(location.search);
 // when an earlier visit left a copy of one resource in the HTTP cache.
 const releaseQuery=new URL(document.currentScript.src).search;
 const releaseFile=name=>name+releaseQuery;
-window.shotID=['','studio','rear','straight','braking','sector3'].indexOf(params.get('shot')||'');
+window.shotID=['','studio','rear','straight','braking','sector3','skid','gravel','cockpit','cockpit-bend'].indexOf(params.get('shot')||'');
 if(shotID<0)window.shotID=0;
 window.shotSamples=Math.max(1,Math.min(16,Number(params.get('samples'))||2));
 const shotNames=['front','front34','rear','rear34','orbit','profile','top','cockpit','wheel','light','scoop','diffuser','driver','gill'];
 const stages=['ガレージ','ホワイト','グラファイト','プレミア'];
 const initialCamera=shotNames.indexOf(params.get('view'));
+window.initialDriveView=params.get('camera')==='cockpit'?5:0;
 window.initialView=initialCamera<0||initialCamera===4?1:initialCamera;
 const angle=params.has('angle')?Number(params.get('angle')):NaN;
 window.initialAngle=Number.isFinite(angle)?((angle%360)+360)%360:-1;
@@ -75,7 +76,8 @@ meterSlider.oninput=e=>{
   meterPreview(e.currentTarget.matches(':active'));
 };
 $('evReset').onclick=()=>{applyExposure(0,true);meterPreview();};
-const names=['Chase','Hood','Bumper','Trackside','Orbit'];
+const names=['追走','ボンネット','バンパー','コースサイド','自由視点','運転席'];
+const nextCamera=[5,2,3,4,0,1];
 const views=['正面','斜め前','後ろ','斜め後ろ','自由視点','側面','上面','室内','ホイール','ヘッドライト','ボンネット','ディフューザー','運転席','フェンダーダクト'];
 let backdrop=0, currentSource=-1, nextView=0;
 const cameraButtons=Array.from(document.querySelectorAll('[data-cam]'));
@@ -91,7 +93,7 @@ $('detailToggle').onclick=()=>detailRow($('details').hidden);
 for(const button of cameraButtons){
   button.addEventListener('click',()=>command(23,+button.dataset.cam));
 }
-const weather=['Crisp morning','Golden hour','Overcast wet'];
+const weather=['晴れの朝','夕暮れ','雨上がり'];
 function toast(s){
   if(shotID)return;
   clearTimeout(toastHandle);
@@ -101,11 +103,12 @@ function toast(s){
 }
 function showTouch(){
   body.classList.toggle('touch',touch);
-  $('touch').lastElementChild.textContent=touch?'On':'Off';
+  $('touch').lastElementChild.textContent=touch?'オン':'オフ';
 }
 showTouch();
 let preview=false;
 const descriptions={
+  cockpit:'運転席から見た富士スピードウェイのストレート',
   circuit:'夕方の富士スピードウェイを走るGR GT',studio:'スタジオのGR GT',premiere:'プレミア照明で撮影したGR GT',
   skyline:'富士スピードウェイから望む雪の富士山',wet:'雨上がりのホームストレート'
 };
@@ -119,8 +122,9 @@ function showView(view){
   }
 }
 // Select the start image before issuing a request, including on deep links.
-showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):'circuit');
-if(params.get('gallery')!=='1'&&!shotID){
+showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):
+  window.initialDriveView===5&&innerHeight>innerWidth?'cockpit':'circuit');
+if(params.get('gallery')!=='1'&&!shotID&&!window.grgtInstall?.landing){
   $('quickView').hidden=false;
   if(window.startStudio&&window.initialStage>=2)$('quickView').href+='&stage='+params.get('stage');
   if(window.startStudio&&window.initialAngle>=0)$('quickView').href+='&angle='+window.initialAngle;
@@ -204,16 +208,18 @@ window.reveal=()=>{
   active=true;
   $('hud').inert=false;
   $('loading').classList.add('done');
+  window.grgtInstall?.gameReady();
 };
 function command(id,a=0,b=0){
   if(!window.running||!Module._command)return;
-  if(id===1||id===5||id===20)resetInput();
+  if([1,5,11,13,20].includes(id)||id===2&&!studio&&nextCamera[cam]===4)resetInput();
   Module._command(id,a,b);
-  if(id===2)toast(studio?views[nextView]:names[(cam+1)%5]);
+  if(id===2)toast(studio?views[nextView]:names[nextCamera[cam]]);
+  if(id===29&&!studio)toast(names[a]);
   if(id===3||id===22)toast(studio?stages[(backdrop+1)%stages.length]:weather[(light+1)%3]);
-  if(id===4)toast(quality?'Performance · 60 FPS target':'Ultra · Max graphics');
-  if(id===5){toast(studio?'初期視点に戻しました':'Position reset');if(studio)detailRow(false);}
-  if(id===12)toast(pace?'Manual driving':'Autodrive');
+  if(id===4)toast(quality?'パフォーマンス · 60 FPS 目標':'Ultra · 最高画質');
+  if(id===5){toast(studio?'初期視点に戻しました':'走行位置をリセットしました');if(studio)detailRow(false);}
+  if(id===12)toast(pace?'手動走行':'自動走行');
   if(id===20||id===5)holdMenu=false;
   if(id===11||id===20||id===5)menu.close();
   if(id===11){hidden=!hidden;body.classList.toggle('hide',hidden);}
@@ -221,10 +227,11 @@ function command(id,a=0,b=0){
 function resetInput(){
   keys.clear();fingers.clear();
   Object.assign(input,{gas:0,brake:0,steer:0,hand:false});
-  $('steer').querySelector('i').style.transform='';
+  for(const release of releaseControls)release();
+  releaseSteering();
   for(const s of ['throttle','brake'])$(s).style.removeProperty('--pressure');
   $('hand').classList.remove('active');
-  if(window.running)Module._pedals(0,0,0,0);
+  if(window.running)Module._pedals?.(0,0,0,0);
 }
 function showMenu(){
   resetInput();holdMenu=!studio&&!paused;
@@ -233,6 +240,12 @@ function showMenu(){
   menu.showModal();menu.scrollTop=0;
 }
 menu.onclose=()=>{if(holdMenu)command(13);holdMenu=false;};
+function driverView(){
+  if(studio)return;
+  command(29,cam===5?0:5);
+  if(menu.open)menu.close();
+}
+$('driveView').onclick=driverView;
 $('menuOpen').onclick=showMenu;
 $('menuClose').onclick=()=>menu.close();
 menu.onclick=e=>{if(e.target===menu&&e.clientX<menu.getBoundingClientRect().left)menu.close();};
@@ -247,15 +260,15 @@ $('screen').onclick=async()=>{
       await document.documentElement.requestFullscreen({navigationUI:'hide'});
       try{await screen.orientation.lock('landscape');}catch{}
     }
-  }catch{toast('Fullscreen unavailable');}
+  }catch{toast('全画面に変更できませんでした');}
 };
 async function setWake(){
   try{
     if(!navigator.wakeLock)throw new Error();
     wake=await navigator.wakeLock.request('screen');
-    $('wake').lastElementChild.textContent='On';
-    wake.addEventListener('release',()=>{wake=null;$('wake').lastElementChild.textContent='Off';});
-  }catch{$('wake').lastElementChild.textContent='Unavailable';}
+    $('wake').lastElementChild.textContent='オン';
+    wake.addEventListener('release',()=>{wake=null;$('wake').lastElementChild.textContent='オフ';});
+  }catch{$('wake').lastElementChild.textContent='使用不可';}
 }
 $('wake').onclick=()=>wake?wake.release():setWake();
 $('tilt').onclick=async()=>{
@@ -263,8 +276,8 @@ $('tilt').onclick=async()=>{
     if(!window.DeviceOrientationEvent)throw new Error();
     if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw new Error();
     tilt=!tilt;zero=null;tiltSteer=0;
-    $('tilt').lastElementChild.textContent=tilt?'On':'Off';
-  }catch{$('tilt').lastElementChild.textContent='Unavailable';}
+    $('tilt').lastElementChild.textContent=tilt?'オン':'オフ';
+  }catch{$('tilt').lastElementChild.textContent='使用不可';}
 };
 window.addEventListener('deviceorientation',e=>{
   if(!tilt||e.gamma==null||e.beta==null)return;
@@ -284,7 +297,7 @@ async function unlock(){
       processor.connect(volume).connect(audio.destination);
     }
     if(audio.state==='suspended')await audio.resume();
-  }catch{label('soundLabel','Unavailable');}
+  }catch{label('soundLabel','使用不可');}
 }
 window.addEventListener('pointerdown',unlock,{passive:true});
 window.addEventListener('keydown',unlock);
@@ -293,6 +306,7 @@ const bindings={Tab:1,KeyC:2,KeyL:3,KeyG:4,KeyR:5,KeyQ:6,KeyE:7,KeyB:8,KeyT:9,Ke
 window.addEventListener('keydown',e=>{
   if(!active||e.ctrlKey||e.altKey||e.metaKey||menu.open)return;
   if(e.code==='Escape'){showMenu();return;}
+  if(e.code==='KeyF'&&!e.repeat){driverView();return;}
   if(e.code in bindings||e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   keys.add(e.code);
   if(!e.repeat&&bindings[e.code])command(bindings[e.code]);
@@ -309,19 +323,93 @@ window.addEventListener('blur',resetInput);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){resetInput();if(audio)audio.suspend();if(active&&!paused&&!studio&&!menu.open)command(13);}
 });
+// Each control owns one pointer. Lifting a pedal must not recenter the steering.
+const releaseControls=[];
 function dragControl(id,move,release){
-  const el=$(id);let pointer=null;
+  const el=$(id);
+  let owner=null;
+  function finish(event){
+    if(owner===null||event&&event.pointerId!==owner)return;
+    const pointer=owner;
+    owner=null;
+    if(el.hasPointerCapture(pointer))el.releasePointerCapture(pointer);
+    el.classList.remove('held');
+    release(el);
+  }
+  releaseControls.push(finish);
   el.onpointerdown=e=>{
-    if(pointer!==null)return;
-    pointer=e.pointerId;el.setPointerCapture(pointer);move(e,el,el.getBoundingClientRect());
+    if(owner!==null||e.button!==0)return;
+    e.preventDefault();
+    owner=e.pointerId;
+    el.setPointerCapture(owner);
+    el.classList.add('held');
+    move(e,el,el.getBoundingClientRect(),true);
   };
-  el.onpointermove=e=>{if(pointer===e.pointerId)move(e,el,el.getBoundingClientRect());};
-  el.onlostpointercapture=()=>{pointer=null;release(el);};
+  el.onpointermove=e=>{
+    if(owner!==e.pointerId)return;
+    const rect=el.getBoundingClientRect(),samples=e.getCoalescedEvents?.();
+    if(samples?.length)for(const point of samples)move(point,el,rect,false);
+    else move(e,el,rect,false);
+  };
+  el.onlostpointercapture=el.onpointerup=el.onpointercancel=finish;
+  el.oncontextmenu=e=>e.preventDefault();
 }
-dragControl('steer',(e,el,r)=>{
-  input.steer=clamp((e.clientX-r.left-r.width*.5)/(r.width*.392),-1,1);
-  el.querySelector('i').style.transform='translateX('+(input.steer*r.width*.362)+'px)';
-},el=>{input.steer=0;el.querySelector('i').style.transform='';});
+const wheel=$('steer'),ring=$('wheelRing'),slider=$('steerSlider'),indicator=slider.querySelector('i');
+const styleKey='grgt.steering.v1',lockDegrees=135;
+let useSlider=false,dragging=false,lastDegrees=NaN;
+try{useSlider=localStorage.getItem(styleKey)==='slider';}catch{}
+function steeringStyle(){
+  body.classList.toggle('sliderSteering',useSlider);
+  $('steeringStyle').lastElementChild.textContent=useSlider?'スライダー':'ハンドル';
+}
+steeringStyle();
+$('steeringStyle').onclick=()=>{
+  resetInput();
+  useSlider=!useSlider;lastDegrees=NaN;paintSteering(0);
+  steeringStyle();
+  touch=true;showTouch();
+  try{localStorage.setItem(styleKey,useSlider?'slider':'wheel');}catch{}
+};
+function paintSteering(value){
+  const angle=Math.round(clamp(value,-1,1)*lockDegrees*10)/10;
+  if(angle===lastDegrees)return;
+  lastDegrees=angle;
+  ring.style.transform='rotate('+angle+'deg)';
+  indicator.style.left=(50+angle/lockDegrees*36.2)+'%';
+  const control=useSlider?slider:wheel;
+  control.setAttribute('aria-valuenow',String(Math.round(angle)));
+  control.setAttribute('aria-valuetext',Math.round(angle)===0?'中央':(angle>0?'右':'左')+Math.abs(Math.round(angle))+'度');
+}
+function steer(value){
+  dragging=true;
+  input.steer=clamp(value,-1,1);
+  paintSteering(input.steer);
+}
+function releaseSteering(){
+  dragging=false;input.steer=0;paintSteering(0);
+}
+let prevRim=null,centerDrag=false,startX=0;
+dragControl('steer',(e,el,r,start)=>{
+  const x=(e.clientX-r.left)*2/r.width-1,y=(e.clientY-r.top)*2/r.height-1;
+  const radius=Math.hypot(x,y);
+  if(start){
+    // Grab anywhere on the rim without jumping to the angle of the finger.
+    startX=x;centerDrag=radius<.36;prevRim=null;
+    steer(0);
+  }
+  if(centerDrag)return steer((x-startX)/.86);
+  if(radius<.23){prevRim=null;return;}
+  if(prevRim){
+    // The signed turn between successive radial vectors crosses ±π smoothly.
+    const cross=prevRim.x*y-prevRim.y*x,dot=prevRim.x*x+prevRim.y*y;
+    const delta=Math.atan2(cross,dot);
+    // A stroke straight through the hub has no unambiguous rotation.
+    const chord=Math.hypot(x-prevRim.x,y-prevRim.y);
+    if(dot>=0||Math.abs(cross)>.23*chord)steer(input.steer+delta*180/Math.PI/lockDegrees);
+  }
+  prevRim={x,y};
+},releaseSteering);
+dragControl('steerSlider',(e,el,r)=>steer((e.clientX-r.left-r.width*.5)/(r.width*.392)),releaseSteering);
 dragControl('hand',(e,el)=>{input.hand=true;el.classList.add('active');},el=>{input.hand=false;el.classList.remove('active');});
 for(const id of ['throttle','brake']){
   const name=id==='throttle'?'gas':'brake';
@@ -330,6 +418,8 @@ for(const id of ['throttle','brake']){
     input[name]=f;el.style.setProperty('--pressure',(f*100)+'%');
   },el=>{input[name]=0;el.style.removeProperty('--pressure');});
 }
+window.addEventListener('orientationchange',resetInput);
+window.addEventListener('pagehide',resetInput);
 function pinch(){
   const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y);
 }
@@ -379,6 +469,7 @@ window.pollControls=()=>{
       lastPad[j]=down;
     }
   }
+  if(!dragging&&!pace&&touch)paintSteering(steer);
   Module._pedals(clamp(steer,-1,1),gas,brake,Number(hand));
 };
 function toMap(t,d){
@@ -387,7 +478,7 @@ function toMap(t,d){
   return [a[0]+(b[1]-a[1])*d,a[1]-(b[0]-a[0])*d];
 }
 window.attachMap=data=>{
-  loadStep('Drawing the first frame',93);
+  loadStep('最初のフレームを描画しています',93);
   const heading=Math.atan2(data[9]-data[1],data[8]-data[0]);
   const co=Math.cos(heading),si=Math.sin(heading);
   for(let i=0;i<4563;i++){
@@ -417,12 +508,20 @@ for(let i=0;i<32;i++){
   node.setAttribute('d','M'+(i*8+3)+' 1h6l-3 10H'+(i*8)+'Z');
   $('revTicks').append(node);ticks.push(node);
 }
-const toggle=(id,v)=>label(id,v?'On':'Off');
+const toggle=(id,v)=>label(id,v?'オン':'オフ');
 window.dashboard=d=>{
   studio=!!d[13];quality=!!d[14];cam=studio?d[29]:d[15];light=d[16];pace=!!d[21];
   paused=!!d[22];hidden=!d[20];
   body.classList.toggle('studio',studio);body.classList.toggle('hide',hidden);
   body.classList.toggle('orbit',!studio&&cam===4);
+  const driver=!studio&&cam===5;
+  body.classList.toggle('cockpit',driver);
+  if(!studio){
+    $('driveView').setAttribute('aria-pressed',String(driver));
+    $('driveView').lastElementChild.textContent=driver?'オン':'オフ';
+    $('cameraCycle').setAttribute('aria-label','視点切替　現在は'+names[cam]+'、次は'+names[nextCamera[cam]]);
+    if(pace&&!dragging&&touch&&Number.isFinite(d[50]))paintSteering(d[50]*180/Math.PI/lockDegrees);
+  }
   label('venue',studio?'SHOWROOM':'FUJI SPEEDWAY');
   label('place',studio?views[cam]:sectors.find(p=>d[8]<p[0])?.[1]||'Main Straight');
   $('mode').querySelector('span').textContent=studio?'走行':'Studio';
@@ -469,8 +568,8 @@ window.dashboard=d=>{
     body.classList.remove('highKey');
   }
   toggle('absLabel',d[18]);toggle('tcsLabel',d[19]);toggle('autoLabel',pace);toggle('soundLabel',d[28]);
-  label('qualityLabel',quality?'Ultra · Max graphics':'Performance · 60 FPS');
-  label('lightLabel',weather[light]);label('gearLabel',d[17]?'Manual':'Auto');
+  label('qualityLabel',quality?'Ultra · 最高画質':'軽量 · 60 FPS');
+  label('lightLabel',studio?stages[backdrop]:weather[light]);label('gearLabel',d[17]?'手動':'自動');
   label('hardware','WebGPU  /  '+canvas.width+' × '+canvas.height+'  /  '+d[37].toFixed(1)+' fps  /  '+(window.displayProfile||'sRGB'));
   if(processor){
     processor.port.postMessage([d[2],d[10],d[26],d[0]/3.6,d[23],d[24],d[25],d[27],!!d[28]&&!paused&&!studio]);
@@ -489,10 +588,11 @@ async function startEngine(){
     const cpu=adapter.info?.isFallbackAdapter===true||adapter.isFallbackAdapter===true||
       /swiftshader|llvmpipe|lavapipe/i.test(adapter.info?.architecture||'');
     if(cpu&&window.startStudio&&!shotID&&params.get('gpu')!=='1'&&
-       !params.has('doors')&&(!params.has('stage')||window.initialStage>=2)){
+       !params.has('ev')&&!params.has('doors')&&(!params.has('stage')||window.initialStage>=2)){
       return failure('360°ビューを開きます',true);
     }
   }catch{return failure(unavailable);}
+  await window.grgtInstall?.control;
   const engine=document.createElement('script');
   engine.src=releaseFile('engine.js');
   engine.onerror=()=>failure(loadError);
@@ -501,4 +601,4 @@ async function startEngine(){
   });
   document.body.appendChild(engine);
 }
-startEngine();
+if(!window.grgtInstall?.landing)startEngine();
