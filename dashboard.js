@@ -22,7 +22,7 @@ window.initialSpin=params.get('spin')==='1';
 window.startClean=params.get('hud')==='0';
 window.startStudio=params.get('mode')==='studio'||((initialCamera>=0||window.initialAngle>=0)&&!params.has('mode'));
 if(window.startStudio)document.title='GR GT · Showroom';
-let audio,processor,volume,active=false,studio=false,hidden=false,paused=false,quality=true;
+let active=false,studio=false,hidden=false,paused=false,quality=true;
 let holdMenu=false;
 let cam=0,light=0,pace=false,tilt=false,tiltSteer=0,zero=null,wake=null,toastHandle;
 let touch=params.get('touch')==='1'||(params.get('touch')!=='0'&&matchMedia('(pointer:coarse)').matches);
@@ -122,7 +122,7 @@ function showView(view){
   }
 }
 // Select the start image before issuing a request, including on deep links.
-showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):
+if(!window.grgtSound.landing)showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):
   window.initialDriveView===5&&innerHeight>innerWidth?'cockpit':'circuit');
 if(params.get('gallery')!=='1'&&!shotID&&!window.grgtInstall?.landing){
   $('quickView').hidden=false;
@@ -214,6 +214,10 @@ function command(id,a=0,b=0){
   if(!window.running||!Module._command)return;
   if([1,5,11,13,20].includes(id)||id===2&&!studio&&nextCamera[cam]===4)resetInput();
   Module._command(id,a,b);
+  if(id===21){
+    window.grgtSound.setMuted(!window.driveMuted);
+    if(!menu.open)toast(window.driveMuted?'サウンド オフ':'サウンド オン');
+  }
   if(id===2)toast(studio?views[nextView]:names[nextCamera[cam]]);
   if(id===29&&!studio)toast(names[a]);
   if(id===3||id===22)toast(studio?stages[(backdrop+1)%stages.length]:weather[(light+1)%3]);
@@ -237,6 +241,7 @@ function showMenu(){
   resetInput();holdMenu=!studio&&!paused;
   menu.classList.remove('metering');
   if(holdMenu)command(13);
+  window.grgtSound.viewpoint(!studio&&cam===5);
   menu.showModal();menu.scrollTop=0;
 }
 menu.onclose=()=>{if(holdMenu)command(13);holdMenu=false;};
@@ -286,21 +291,6 @@ window.addEventListener('deviceorientation',e=>{
   if(zero===null)zero=value;
   tiltSteer=clamp((value-zero)/29,-1,1);
 });
-async function unlock(){
-  if(!active)return;
-  try{
-    if(!audio){
-      audio=new AudioContext();
-      await audio.audioWorklet.addModule('v8.js');
-      processor=new AudioWorkletNode(audio,'grgt-v8',{outputChannelCount:[2]});
-      volume=audio.createGain();volume.gain.value=.43;
-      processor.connect(volume).connect(audio.destination);
-    }
-    if(audio.state==='suspended')await audio.resume();
-  }catch{label('soundLabel','使用不可');}
-}
-window.addEventListener('pointerdown',unlock,{passive:true});
-window.addEventListener('keydown',unlock);
 const bindings={Tab:1,KeyC:2,KeyL:3,KeyG:4,KeyR:5,KeyQ:6,KeyE:7,KeyB:8,KeyT:9,KeyM:10,
   KeyH:11,KeyN:12,KeyP:13,Digit1:14,Digit2:15,Digit3:16,Digit4:17,Home:20,KeyV:21};
 window.addEventListener('keydown',e=>{
@@ -321,7 +311,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',resetInput);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){resetInput();if(audio)audio.suspend();if(active&&!paused&&!studio&&!menu.open)command(13);}
+  if(document.hidden){resetInput();if(active&&!paused&&!studio&&!menu.open)command(13);}
 });
 // Each control owns one pointer. Lifting a pedal must not recenter the steering.
 const releaseControls=[];
@@ -567,13 +557,10 @@ window.dashboard=d=>{
     currentSource=-1;
     body.classList.remove('highKey');
   }
-  toggle('absLabel',d[18]);toggle('tcsLabel',d[19]);toggle('autoLabel',pace);toggle('soundLabel',d[28]);
+  toggle('absLabel',d[18]);toggle('tcsLabel',d[19]);toggle('autoLabel',pace);
   label('qualityLabel',quality?'Ultra · 最高画質':'軽量 · 60 FPS');
   label('lightLabel',studio?stages[backdrop]:weather[light]);label('gearLabel',d[17]?'手動':'自動');
   label('hardware','WebGPU  /  '+canvas.width+' × '+canvas.height+'  /  '+d[37].toFixed(1)+' fps  /  '+(window.displayProfile||'sRGB'));
-  if(processor){
-    processor.port.postMessage([d[2],d[10],d[26],d[0]/3.6,d[23],d[24],d[25],d[27],!!d[28]&&!paused&&!studio]);
-  }
   window.lastFrame=Array.from(d);
 };
 
@@ -601,4 +588,4 @@ async function startEngine(){
   });
   document.body.appendChild(engine);
 }
-if(!window.grgtInstall?.landing)startEngine();
+if(!window.grgtInstall?.landing&&!window.grgtSound.landing)startEngine();

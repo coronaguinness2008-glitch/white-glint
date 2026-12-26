@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
   const id=name=>document.getElementById(name);
+  const release=new URL(document.currentScript.src).searchParams.get('v');
   const landing=new URL(location.href).searchParams.get('install')==='1';
   const standalone=matchMedia('(display-mode: standalone)');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||
@@ -75,7 +76,10 @@
         clearTimeout(timer);channel.port1.close();resolve(result);
       };
       const timer=setTimeout(()=>finish(false),type==='save-drive'?240000:5000);
-      channel.port1.onmessage=event=>finish(!!event.data.saved);
+      channel.port1.onmessage=event=>{
+        const current=event.data?.version?.startsWith(release+'-');
+        finish(current?!!event.data.saved:null);
+      };
       try{activeWorker.postMessage({type},[channel.port2]);}catch{finish(false);}
     });
   }
@@ -97,15 +101,24 @@
   }
   saveButton.onclick=saveDrive;
   const sw=navigator.serviceWorker;
+  async function useWorker(worker){
+    if(!worker)return;
+    activeWorker=worker;
+    const status=await request('drive-status');
+    if(activeWorker!==worker)return;
+    // An older worker may still be running while this one verifies its shell.
+    if(status===null){activeWorker=null;return;}
+    stored=status;
+    saveState();
+    if(installed&&!stored)saveDrive();
+  }
+  sw?.addEventListener('controllerchange',()=>useWorker(sw.controller));
   async function prepare(){
     if(!window.isSecureContext||!sw||location.protocol==='file:')return;
     try{
       await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
       const registration=await sw.ready;
-      activeWorker=registration.active;
-      stored=await request('drive-status');
-      saveState();
-      if(installed&&!stored)saveDrive();
+      await useWorker(registration.active);
     }catch{
       // Embedded browsers and private sessions can disable storage.
       // Keep driving and the platform's manual installation instructions available.
@@ -114,7 +127,7 @@
   const ready=prepare();
   // Give the first navigation a chance to come under worker control, but
   // never hold the game hostage to service worker support or storage quota.
-  const control=sw?.controller?Promise.resolve():Promise.race([
+  const control=Promise.race([
     ready,new Promise(resolve=>setTimeout(resolve,1400))
   ]);
   window.grgtInstall={landing,control,async gameReady(){

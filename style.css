@@ -154,7 +154,8 @@ dialog small{color:#9399a1;font-size:.644rem}
 #loading.preview .line,#loading.preview .badge{display:none}
 #loading.preview h1{font-size:clamp(24px,3.6vw,80px);margin:0}
 #loading.preview p{margin:.45rem 0 0;max-width:47em}
-#previewControls{grid-area:1/2/3/3;text-align:right;font-size:max(13px,.82rem);white-space:nowrap}
+#previewControls{grid-area:1/2/3/3;text-align:right;font-size:max(13px,.82rem);line-height:2.1}
+#previewControls a{white-space:nowrap;display:inline-block}
 #previewControls div{display:flex;background:#11161bd4;border:1px solid #ffffff54;border-radius:.42rem;margin-bottom:.85rem}
 #previewControls button{font-weight:600;min-height:42px;padding:.55rem 1.05rem;border-radius:.32rem;flex:1}
 #previewControls button[aria-pressed=true]{background:#fff;color:#131619}
@@ -482,7 +483,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 #saveStatus{font-size:max(11px,.71rem);color:#cbd2de}
 #installApp.available{background:#f4f7fb;color:#11151d;font-weight:650}
 #installLanding{position:absolute;inset:0;display:flex;align-items:safe center;isolation:isolate;background:#090c11;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=drive7") 72% 58%/cover no-repeat}
+#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=sound8") 72% 58%/cover no-repeat}
 .installContent{width:min(40vw,29rem);margin-left:max(5vw,var(--safeX));padding:var(--safeY) 0}
 .installIdentity,.playLinks,.playLinks a{display:flex;align-items:center}
 .installIdentity{gap:1.21rem;margin-bottom:1.79rem}
@@ -496,6 +497,9 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 #installLanding #saveDrive{background:#151b24bc;border:1px solid #ffffff3d}
 #installLanding #installBox{margin:0 0 .52rem}
 .playLinks{gap:.53rem}
+#installSample{margin:.53rem 0 0;display:flex;align-items:center;gap:.67rem;color:#f7f9fc;background:#151b24bc;border:1px solid #ffffff3d}
+#installSample span{margin-left:auto;font-size:.89em;color:#c5cbd3}
+#installSample svg{height:1.25em;width:1.25em;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .playLinks a{gap:.55rem;flex:1 0 auto;justify-content:center;color:#f7f9fc;background:#151b24bc;border:1px solid #ffffff3d}
 #playNow{background:#f01232;border-color:transparent;font-weight:640}
 #playNow svg{fill:none;stroke:currentColor;stroke-width:1.78;width:1.35rem;height:1.35rem}
@@ -511,7 +515,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 }
 @media(max-aspect-ratio:6/5){
   #installLanding{align-items:flex-start}
-  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=drive7") 100% 60%/cover no-repeat}
+  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=sound8") 100% 60%/cover no-repeat}
   .installContent{width:min(88vw,32rem);margin:min(74vw,40vh) auto 0;padding:0 0 var(--safeY)}
   .installIdentity{margin-bottom:1.56rem}
   #installLanding #installHint{font-size:13px}
@@ -522,3 +526,100 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
   .installContent{margin-top:min(68vw,36vh)}
 }
 
+
+/* Sound controls are shared by the paused driving view and the V8 preview. */
+#soundBlock{border:1px solid #ffffff23;background:#090e1538;border-radius:.61rem;margin:0 0 .83rem;padding:.32rem .85rem .2rem}
+#soundBlock #soundToggle{display:flex;justify-content:flex-start;gap:.58rem;padding:0;width:100%;font-size:max(12px,.84rem);min-height:40px;touch-action:pan-y}
+#soundToggle em{margin-left:auto;color:#ccd2de;font-style:normal}
+#soundToggle svg{width:18px;height:18px}
+#soundToggle:not(.off) .cross,#soundToggle.off .waves{display:none}
+#samplePlayer,.sampleTiming,.mixLevels label{display:flex;align-items:center}
+#samplePlayer{gap:1.2rem}
+#samplePlay{border-radius:.44rem;background-color:#eff2f5;color:#0b101a;min-height:44px;padding:.65rem 1.16rem;font-size:max(12px,.91rem);font-weight:700;touch-action:pan-y;white-space:nowrap}
+#samplePlay svg{fill:currentColor;stroke:none;width:1.05em;height:1.05em}
+#samplePlay[aria-pressed=true] .play,#samplePlay[aria-pressed=false] .stop{display:none}
+#samplePlay[aria-pressed=true]{background:#f13243;color:#fff}
+.samplePlayback{flex:1}
+.sampleTiming{justify-content:space-between;font-size:max(.72rem,11px);color:#c1c9d6;font-weight:540;margin-bottom:.52rem}
+.sampleTiming strong{font:bold italic max(1.12rem,15px)/1 Barlow,sans-serif;color:#f8f9fd}
+#sampleProgress{background:#ffffff2e;border-radius:4px;overflow:hidden;height:4px}
+#sampleProgress:before{content:"";display:block;width:var(--progress,0%);height:100%;background:#f53140}
+#soundHelp{padding:.5rem 0;font-size:max(12px,.86rem);color:#ffc6c9}
+#mixOptions summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:max(40px,2.64rem);font-size:max(12px,.8rem);color:#d4dae2;touch-action:pan-y}
+#mixOptions summary::-webkit-details-marker{display:none}
+#mixOptions summary:after{content:"";width:.54em;height:.54em;transform:rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0;margin:0 .4rem .25em 0}
+#mixOptions[open] summary:after{transform:rotate(225deg);margin-bottom:-.25em}
+.mixLevels{display:grid;padding-bottom:.45rem}
+.mixLevels label{font-size:max(12px,.79rem);display:grid;grid-template-columns:6.35em minmax(0,1fr) 3.45em;gap:.51rem;line-height:1.25}
+.mixLevels output{color:#ced6e1;text-align:right}
+.mixLevels input{display:block;width:100%;height:max(42px,2.32rem);margin:0;touch-action:pan-y;accent-color:#fff;cursor:pointer;appearance:none;background:linear-gradient(to right,#f3f5fa var(--level),#ffffff38 var(--level)) center / 100% 3px no-repeat}
+.mixLevels input::-webkit-slider-thumb{appearance:none;width:max(17px,1rem);height:max(17px,1rem);border-radius:50%;background:white;box-shadow:0 0 0 1px #1519223b}
+.mixLevels input::-moz-range-thumb{background:#fff}
+#mixReset{justify-self:end;min-height:36px;padding:.42rem .78rem;background:#ffffff16;color:#e6e8ec;font-size:max(12px,.77rem);touch-action:pan-y}
+
+/* Full-screen sound audition. Stays usable on a phone without WebGPU. */
+#soundLanding{position:absolute;inset:0;isolation:isolate;background:#080c12;overflow:auto;display:flex;align-items:safe center;overscroll-behavior:contain;touch-action:pan-y}
+#soundPhoto{position:fixed;z-index:-1;right:0;top:50%;width:69%;aspect-ratio:16/9;transform:translateY(-50%);background:linear-gradient(90deg,#080c12,transparent 24%),linear-gradient(#080c12,transparent 23%,transparent 74%,#080c12),url("premiere.webp?v=sound8") center center / 104% auto no-repeat}
+.soundContent{margin-left:max(5vw,var(--safeX));width:min(31vw,28rem);padding:var(--safeY) 0}
+.soundIdentity{display:flex;align-items:center;gap:1.39rem;letter-spacing:.21em;font-size:max(10px,.71rem);font-weight:660}
+.soundIdentity>div+div{border-left:1px solid #ffffff53;padding:.21rem 0 .21rem 1.32rem;color:#d9dde6}
+.soundContent h1{margin:2.74rem 0 .5rem;font:italic 700 min(3.21vw,2.9rem)/1 Barlow,sans-serif;letter-spacing:.006em;white-space:nowrap}
+.soundContent h1 span{color:#a9b4c2}
+.sampleMeters{display:flex;gap:.79rem;align-items:baseline;font-weight:620;color:#aab5c3;font-size:max(11px,.8rem)}
+.sampleSpeed{display:flex;align-items:baseline;gap:.38rem}
+.sampleSpeed strong,.sampleRev span{color:#fff;font:italic 700 4.88rem/1 Barlow,sans-serif;min-width:.48em}
+.sampleRev{margin-left:auto}
+.sampleRev span{font-size:2.37rem}
+#sampleGear{align-self:center;display:grid;place-content:center;background:#eb2438;color:#fff;font:italic 700 1.73rem/1 Barlow,sans-serif;width:1.38em;height:1.4em;border-radius:4px;transform:skew(-6deg);margin-top:.31rem}
+#revBand{height:9px;background:linear-gradient(to right,#f7f9fe 0 84%,#f32240 84% 100%);margin:.49rem 0;mask:repeating-linear-gradient(90deg,#000 0 1.21%,transparent 1.23% 1.68%);transform:skew(-12deg)}
+#revBand:after{content:"";display:block;height:100%;background:linear-gradient(90deg,transparent var(--rpm),#080c12bc var(--rpm))}
+.soundView{font-size:max(12px,.86rem);display:flex;gap:.5rem;justify-content:space-between;align-items:center;margin:1rem 0 1.31rem}
+.soundView>div{border:1px solid #ffffff47;padding:3px;border-radius:.61rem;display:flex}
+.soundView button{min-height:max(36px,2.26rem);padding:.45rem 1.24rem;color:#bac3d1;touch-action:pan-y}
+.soundView button[aria-pressed=true]{color:#fff;background:#323b49}
+#sampleConsole #samplePlay{min-height:max(49px,3.33rem);border-radius:.67rem;font-size:max(14px,.91rem);min-width:7.84em}
+#sampleConsole #sampleProgress{height:5px}
+#sampleConsole #mixOptions{border-block:1px solid #fff3;margin-top:1.51rem}
+#sampleConsole summary{min-height:max(44px,2.92rem)}
+.soundContent p{margin:1.26rem 0;color:#a6b2c2;font-size:max(12px,.82rem);line-height:1.71;letter-spacing:.012em}
+.soundNav{display:flex;align-items:center;gap:1.81rem}
+.soundNav a{color:#ccd4dd;text-decoration:none;font-size:max(12px,.84rem);font-weight:550;min-height:44px;display:inline-flex;align-items:center}
+#sampleDrive{font-weight:650;font-size:max(13px,.9rem);color:#fff;gap:.76rem}
+#sampleDrive span{font-size:1.42em}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){
+  .soundContent{width:min(40vw,27rem);margin-left:4vw}
+  .soundContent h1{font-size:min(4vw,2.96rem)}
+  #soundPhoto{width:61%}
+}
+@media(max-aspect-ratio:1/1){
+  #soundLanding{align-items:flex-start}
+  #soundPhoto{position:absolute;inset:0 0 auto;width:100%;height:60vw;transform:none;background:linear-gradient(transparent 63%,#080c12 99%),url("premiere.webp?v=sound8") center center / cover no-repeat}
+  .soundContent{margin:min(51vw,68vh) auto 0;width:min(88vw,34rem);padding:0 0 var(--safeY)}
+  .soundContent h1{font-size:min(8.22vw,3.17rem);margin:1.77rem 0 .74rem}
+  .soundView button{min-height:39px}
+  .soundContent p{font-size:max(.83rem,13px)}
+}
+@media(min-aspect-ratio:4/3) and (max-height:600px){
+  .soundContent{width:min(39vw,335px);margin-left:max(4vw,var(--safeX));padding:12px 0}
+  .soundContent h1{font-size:min(4.07vw,29px);margin:1.24rem 0 .2rem}
+  #soundPhoto{width:63%;background-size:auto,auto,101% auto}
+  .sampleSpeed strong{font-size:3.72rem}
+  .sampleRev span{font-size:1.96rem}
+  .soundView{margin:.64rem 0 .75rem;font-size:11px}
+  .soundView button{min-height:31px;padding:.3rem 1rem}
+  #revBand{height:7px}
+  #sampleConsole #samplePlay{min-height:39px;font-size:12px}
+  #sampleConsole #mixOptions{margin-top:.86rem}
+  #sampleConsole summary{min-height:37px}
+  .soundContent p{font-size:11px;margin:.66rem 0 0;line-height:1.55}
+}
+@media(max-width:356px){
+  .soundView button{padding:.45rem .8rem}
+  .soundNav{gap:1rem}
+  #samplePlayer{gap:.7rem}
+  #samplePlay{padding:.65rem .77rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  #sampleProgress:before{transition:width 60ms linear}
+  #revBand:after{transition:opacity .15s}
+}
