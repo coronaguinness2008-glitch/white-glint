@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="barlow.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=sound8">
+<link rel="stylesheet" href="style.css?v=sound9">
 <title>GR GT · Fuji Speedway</title>
 </head>
 <body>
@@ -225,6 +225,10 @@
 </dialog>
 <main id="soundLanding" hidden>
   <div id="soundPhoto" aria-hidden="true"></div>
+  <button type="button" id="watchRun" aria-haspopup="dialog" aria-controls="runPlayer" aria-label="走行映像を再生（16秒）">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>
+    走行映像 <span>0:16</span>
+  </button>
   <div class="soundContent">
     <div class="soundIdentity">
       <div class="badge" aria-label="GR GT"><b>G</b><b>R</b><i>GT</i></div>
@@ -247,11 +251,19 @@
     <div id="sampleConsole"></div>
     <p>発進からシフトアップ、ブレーキ、後輪のスキッドまで。ゲームの走行データで合成したサウンドです。</p>
     <div class="soundNav">
-      <a id="sampleDrive" href="drive.html?camera=cockpit&amp;v=sound8">運転席から走る <span aria-hidden="true">→</span></a>
-      <a href="drive.html?install=1&amp;v=sound8">インストール</a>
+      <a id="sampleDrive" href="drive.html?camera=cockpit&amp;v=sound9">運転席から走る <span aria-hidden="true">→</span></a>
+      <a href="drive.html?install=1&amp;v=sound9">インストール</a>
     </div>
   </div>
 </main>
+<dialog id="runPlayer" aria-labelledby="runTitle">
+  <div class="title">
+    <strong id="runTitle">GR GT <span>FUJI SPEEDWAY</span></strong>
+    <button type="button" id="closeRun" aria-label="走行映像を閉じる" autofocus><svg><use href="#close"/></svg></button>
+  </div>
+  <video id="runVideo" aria-label="富士を走るGR GTの車外と運転席からの映像、エンジンとタイヤの音" controls playsinline preload="none" disablepictureinpicture></video>
+  <p id="runIssue" role="status" hidden></p>
+</dialog>
 <main id="installLanding" hidden>
   <div class="installContent">
     <div class="installIdentity">
@@ -260,10 +272,10 @@
     </div>
     <div id="installActions"></div>
     <div class="playLinks">
-      <a id="playNow" href="drive.html?camera=cockpit&amp;v=sound8"><svg><use href="#drive"/></svg>運転席から走る</a>
-      <a href="drive.html?mode=studio&amp;v=sound8">ガレージ</a>
+      <a id="playNow" href="drive.html?camera=cockpit&amp;v=sound9"><svg><use href="#drive"/></svg>運転席から走る</a>
+      <a href="drive.html?mode=studio&amp;v=sound9">ガレージ</a>
     </div>
-    <a id="installSample" href="drive.html?sound=1&amp;v=sound8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg>V8サウンドを聴く <span>16秒</span></a>
+    <a id="installSample" href="drive.html?sound=1&amp;v=sound9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg>V8サウンドを聴く <span>16秒</span></a>
     <small id="installNote">走行にはWebGPU対応のブラウザが必要です。</small>
   </div>
 </main>
@@ -283,7 +295,7 @@
         <button data-view="wet" aria-pressed="false">雨天</button>
       </div>
       <a id="retry" href="?">走行モードを開く</a>
-      <a href="drive.html?sound=1&amp;v=sound8">V8試聴</a>
+      <a href="drive.html?sound=1&amp;v=sound9">V8試聴</a>
       <a id="showSpin" href="?mode=studio&amp;gallery=1">GR GTを360°見る</a>
       <a id="showModel" href="model.html">自由視点</a>
       <a href="CREDITS.txt" target="_blank" rel="noopener">クレジット</a>
@@ -291,8 +303,8 @@
     <noscript><img id="staticCover" src="circuit.webp" alt="夕方の富士スピードウェイを走るGR GT">走行にはJavaScriptとWebGPU対応のブラウザが必要です。</noscript>
   </section>
 </div>
-<script src="install.js?v=sound8"></script>
-<script src="sound.js?v=sound8"></script>
-<script src="dashboard.js?v=sound8"></script>
+<script src="install.js?v=sound9"></script>
+<script src="sound.js?v=sound9"></script>
+<script src="dashboard.js?v=sound9"></script>
 
 </body></html>

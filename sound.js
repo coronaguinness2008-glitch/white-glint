@@ -191,6 +191,7 @@ window.grgtSound=(()=>{
   byId('samplePlay').onclick=play;
   function hide(){
     hidden=true;
+    if(landing)byId('runVideo').pause();
     stop();
     if(audio){
       processor?.port.postMessage({stop:true});
@@ -208,6 +209,38 @@ window.grgtSound=(()=>{
     byId('sampleConsole').append(byId('mixPanel'));
     byId('mixOptions').open=innerHeight>850||(innerHeight>735&&innerWidth>1100);
     viewpoint(false);
+    // This optional in-engine capture includes its own stereo mix.
+    // Leave it out of the startup and installation downloads.
+    const dialog=byId('runPlayer'),movie=byId('runVideo'),issue=byId('runIssue');
+    function movieError(){
+      if(!dialog.open)return;
+      movie.hidden=true;
+      issue.hidden=false;
+      issue.textContent=navigator.onLine?
+        '映像を読み込めませんでした。画面を閉じてもう一度お試しください。':
+        '走行映像の再生には通信が必要です。音だけの試聴はオフラインでも楽しめます。';
+    }
+    movie.addEventListener('error',movieError);
+    byId('watchRun').onclick=()=>{
+      stop();
+      issue.hidden=true;movie.hidden=false;
+      dialog.showModal();
+      if(!navigator.onLine){movieError();return;}
+      movie.muted=muted||!values[0];
+      movie.volume=values[0]/100;
+      movie.src=file('grgt-v8-run.mp4');
+      movie.play().catch(e=>{
+        // On devices with a playback restriction, leave native Play enabled.
+        if(e.name==='NotSupportedError')movieError();
+      });
+    };
+    byId('closeRun').onclick=()=>dialog.close();
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    dialog.addEventListener('close',()=>{
+      movie.pause();
+      movie.removeAttribute('src');
+      movie.load();
+    });
   }else if(!window.grgtInstall?.landing){
     const gesture=()=>{
       if(!muted&&(!processor||audio?.state!=='running')&&!failed)unlock();
