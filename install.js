@@ -3,6 +3,8 @@
   const id=name=>document.getElementById(name);
   const release=new URL(document.currentScript.src).searchParams.get('v');
   const landing=new URL(location.href).searchParams.get('install')==='1';
+  const tour=new URL(location.href).searchParams.get('map')==='motosu';
+  const include=tour?['motosu']:[];
   const standalone=matchMedia('(display-mode: standalone)');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||
     (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -80,14 +82,14 @@
         const current=event.data?.version?.startsWith(release+'-');
         finish(current?!!event.data.saved:null);
       };
-      try{activeWorker.postMessage({type},[channel.port2]);}catch{finish(false);}
+      try{activeWorker.postMessage({type,include},[channel.port2]);}catch{finish(false);}
     });
   }
   function saveState(){
     saveButton.hidden=!activeWorker||(!landing&&!installed&&stored);
     saveButton.disabled=stored||saving;
     saveButton.firstElementChild.textContent=stored?'オフライン走行':saving?'走行データを保存中':'走行データを保存';
-    saveStatus.textContent=stored?'保存済み ✓':saving?'…':'約39 MB';
+    saveStatus.textContent=stored?'保存済み ✓':saving?'…':tour?'約50 MB':'約39 MB';
   }
   async function saveDrive(){
     if(!activeWorker||saving||stored)return;
@@ -136,7 +138,7 @@
       stored=await request('drive-status');
       saveState();
       // When registration finished after loading the WASM, reuse the browser
-      // HTTP cache for those three files, verifying the build hashes.
+      // HTTP cache for those files, verifying the build hashes.
       if(!stored)saveDrive();
     }
   }};

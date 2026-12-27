@@ -483,7 +483,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 #saveStatus{font-size:max(11px,.71rem);color:#cbd2de}
 #installApp.available{background:#f4f7fb;color:#11151d;font-weight:650}
 #installLanding{position:absolute;inset:0;display:flex;align-items:safe center;isolation:isolate;background:#090c11;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=sound9") 72% 58%/cover no-repeat}
+#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=motosu10") 72% 58%/cover no-repeat}
 .installContent{width:min(40vw,29rem);margin-left:max(5vw,var(--safeX));padding:var(--safeY) 0}
 .installIdentity,.playLinks,.playLinks a{display:flex;align-items:center}
 .installIdentity{gap:1.21rem;margin-bottom:1.79rem}
@@ -515,7 +515,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 }
 @media(max-aspect-ratio:6/5){
   #installLanding{align-items:flex-start}
-  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=sound9") 100% 60%/cover no-repeat}
+  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=motosu10") 100% 60%/cover no-repeat}
   .installContent{width:min(88vw,32rem);margin:min(74vw,40vh) auto 0;padding:0 0 var(--safeY)}
   .installIdentity{margin-bottom:1.56rem}
   #installLanding #installHint{font-size:13px}
@@ -559,7 +559,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 
 /* Full-screen sound audition. Stays usable on a phone without WebGPU. */
 #soundLanding{position:absolute;inset:0;isolation:isolate;background:#080c12;overflow:auto;display:flex;align-items:safe center;overscroll-behavior:contain;touch-action:pan-y}
-#soundPhoto{position:fixed;z-index:-1;right:0;top:50%;width:69%;aspect-ratio:16/9;transform:translateY(-50%);background:linear-gradient(90deg,#080c12,transparent 24%),linear-gradient(#080c12,transparent 23%,transparent 74%,#080c12),url("premiere.webp?v=sound9") center center / 104% auto no-repeat}
+#soundPhoto{position:fixed;z-index:-1;right:0;top:50%;width:69%;aspect-ratio:16/9;transform:translateY(-50%);background:linear-gradient(90deg,#080c12,transparent 24%),linear-gradient(#080c12,transparent 23%,transparent 74%,#080c12),url("premiere.webp?v=motosu10") center center / 104% auto no-repeat}
 .soundContent{margin-left:max(5vw,var(--safeX));width:min(31vw,28rem);padding:var(--safeY) 0}
 .soundIdentity{display:flex;align-items:center;gap:1.39rem;letter-spacing:.21em;font-size:max(10px,.71rem);font-weight:660}
 .soundIdentity>div+div{border-left:1px solid #ffffff53;padding:.21rem 0 .21rem 1.32rem;color:#d9dde6}
@@ -593,7 +593,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 }
 @media(max-aspect-ratio:1/1){
   #soundLanding{align-items:flex-start}
-  #soundPhoto{position:absolute;inset:0 0 auto;width:100%;height:60vw;transform:none;background:linear-gradient(transparent 63%,#080c12 99%),url("premiere.webp?v=sound9") center center / cover no-repeat}
+  #soundPhoto{position:absolute;inset:0 0 auto;width:100%;height:60vw;transform:none;background:linear-gradient(transparent 63%,#080c12 99%),url("premiere.webp?v=motosu10") center center / cover no-repeat}
   .soundContent{margin:min(51vw,68vh) auto 0;width:min(88vw,34rem);padding:0 0 var(--safeY)}
   .soundContent h1{font-size:min(8.22vw,3.17rem);margin:1.77rem 0 .74rem}
   .soundView button{min-height:39px}
@@ -655,3 +655,75 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 #runVideo{display:block;width:100%;height:auto;aspect-ratio:480/221;background:#000;touch-action:auto}
 #runIssue{font-size:14px;line-height:1.8;padding:1.25rem;color:#d9e1e9}
 @media(max-width:400px){#runPlayer{width:96vw}}
+
+/* Western Fuji, live trail and location controls. */
+.changeWorld,#tourLink,#places a{display:flex;align-items:center;gap:.65rem;color:inherit;text-decoration:none;pointer-events:auto}
+.changeWorld{padding:.73rem .85rem;margin:0 0 .52rem;border:1px solid #ffffff24;border-radius:.54rem;font-size:max(12px,.8rem);min-height:42px;background:#ffffff0e;touch-action:pan-y}
+.changeWorld svg{width:1.22rem;height:1.22rem;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round}
+.changeWorld b{margin-left:auto;font-weight:550}
+.changeWorld i{font:1.3em/1 Inter;color:#bbc4ce}
+#tourLink{position:absolute;top:var(--safeY);right:var(--safeX);font-weight:550;padding:.76rem 1.06rem;background:#0d141ecc;border:1px solid #ffffff45;border-radius:2rem;font-size:max(12px,.82rem);text-shadow:var(--shade);backdrop-filter:blur(12px);z-index:2}
+#tourLink span{font-size:1.14em}
+#loading[data-mode=studio]:not(.preview) #tourLink{display:none}
+#loading.tour #cover{object-position:52% 61%}
+#loading.tour h1{font:700 min(3.34rem,8.64vw)/1.2 Inter,Arial,sans-serif;letter-spacing:.015em}
+#loading.tour::before{background:linear-gradient(0deg,#071321e8,transparent 42%),linear-gradient(90deg,#020a1440,transparent 50%)}
+#loading.tour.preview::before{background:linear-gradient(0deg,#02080df5,transparent 69%)}
+.western #timing,.western.vista :is(#mapBox,#speedBox,#pauseButton,#cameraCycle),.western.vista.touch:not(.studio):not(.orbit) #hud #controls{display:none!important}
+.western #mapBox{border-radius:1.08rem;background:linear-gradient(160deg,#07131b6b,#07131b25);overflow:hidden;mask-image:radial-gradient(ellipse,#000 30%,#000c 61%,transparent 73%)}
+.western #map #route{stroke-width:5}
+.western #map #routeBase{stroke:#061120ab;stroke-width:9}
+.western #map #pitPath{stroke-width:4.5;stroke:#adbaca}
+#tourBar,#vistaBar{display:flex;position:absolute;align-items:stretch;gap:1px;border:1px solid #ffffff38;background:#0b111bbd;box-shadow:0 3px 17px #05122425;backdrop-filter:blur(14px);border-radius:.72rem;padding:.27rem;max-width:calc(100% - 2 * var(--safeX));pointer-events:auto}
+#tourBar{top:calc(var(--safeY) + 3.97rem);left:var(--safeX)}
+#tourBar button,#vistaBar button{font-size:max(11px,.735rem);min-height:max(38px,2.83rem);padding:.27rem .7rem;gap:.48rem}
+#tourOpen{text-align:left}
+#tourBar b,#tourBar small,#vistaBar small{display:block;line-height:1.32}
+#tourOpen b{font-size:max(12px,.831rem);font-weight:650}
+#tourOpen small,#vistaGuide{font-size:max(10px,.647rem);margin-top:.15rem;font-variant-numeric:tabular-nums;opacity:.79;font-weight:400}
+#tourVista{border-left:1px solid #ffffff3b;border-radius:0}
+#tourAuto{font-weight:740;letter-spacing:.06em}
+#tourAuto[aria-pressed=true],#vistaBack{background:#f9fafc;color:#07111c}
+#vistaBar{bottom:var(--safeY);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 12px)}
+#vistaBar #vistaPlace{flex-direction:column;min-width:9rem;gap:0;font-size:max(13px,.89rem);font-weight:620}
+#vistaBar :is(#vistaPrev,#vistaNext){width:max(40px,2.68rem)}
+#vistaBack{margin-left:.13rem;font-weight:630;white-space:nowrap}
+#places{background:#0b111afc;color:#fbfcff;border-radius:1.1rem;border:1px solid #ffffff36;padding:0;width:min(34rem,95vw);max-width:97vw;max-height:90dvh;overflow:hidden;box-shadow:0 30px 80px #0007;font-size:max(.88rem,13px)}
+#places[open]{display:flex;flex-direction:column}
+#places::backdrop{background:#03070d8a;backdrop-filter:blur(7px)}
+#places header,#places footer{position:static;display:flex;align-items:center;justify-content:space-between;flex:none;padding:.53rem 1.2rem;border-bottom:1px solid #ffffff1e}
+#places h2{font-size:1.12em;margin:0}
+#placesClose{min-width:40px;min-height:40px}
+#places footer{border:none;border-top:1px solid #ffffff1e;gap:1em;padding:0 1.15em}
+#places a{font-size:max(.81em,11px);min-height:47px;color:#ebf1f8;white-space:nowrap}
+#places a:first-child{font-weight:700}
+#placeList{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#placeList,#placeList *{touch-action:pan-y}
+#placeList>div{display:grid;grid-template-columns:1.51rem minmax(0,1fr) auto auto;align-items:center;gap:.6rem;padding:.73rem 1.15rem;border-bottom:1px solid #ffffff17}
+#placeList>div.chosen{background:#ffffff0c;box-shadow:inset 3px 0 var(--red)}
+#placeList b{font-weight:600}
+#placeList small{display:block;color:#a6b5c8;font-size:.78em;margin:.28em 0 0;font-weight:430}
+#placeList span{color:#9babbf;font:italic 700 .94em/1 Barlow}
+#placeList button{font-size:.93em;min-height:38px;padding:0 .92em;background:#fff;color:#18202a;font-weight:650}
+#placeList button:last-child{color:#fff;background:#ffffff17;border:1px solid #ffffff28}
+@media(max-height:500px){
+  #tourBar{top:calc(max(8px,env(safe-area-inset-top)) + 3.07rem)}
+  #tourBar button{min-height:34px}
+  #places{max-height:94dvh}
+  #places header{padding-block:0}
+  #places a{min-height:40px}
+}
+@media(max-width:650px),(max-height:500px){
+  #tourVista span{display:none}
+  #tourBar button,#vistaBar button{padding-inline:.55rem}
+  #tourBar{padding:.2rem}
+  #tourOpen b{font-size:11.5px}
+  #vistaBar #vistaPlace{min-width:7.85rem}
+}
+@media(max-width:370px){
+  #tourOpen svg,#vistaBack svg{display:none}
+  #tourBar{left:6px}
+  #tourBar button{padding-inline:.37rem}
+  #placeList>div{padding-inline:.81rem;gap:.46rem}
+}
+

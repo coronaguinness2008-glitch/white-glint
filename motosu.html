@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<meta name="description" content="GR GTで本栖湖から朝霧高原、白糸ノ滝へ。富士山西麓をめぐる3Dドライブと12の展望視点。">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="mark.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="atlas.css?v=motosu10">
+<title>本栖湖・白糸ノ滝 | GR GT</title>
+</head>
+<body>
+<svg height="0" width="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="peak" viewBox="0 0 24 24"><path d="m2 19 8-14 4 7 3-4 5 11Z m6-10 2 2 2-2"/></symbol>
+    <symbol id="fold" viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2zm7-2v16m6-14v16"/></symbol>
+    <symbol id="wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.6"/><path d="M3 9.5 9.6 11m4.8 0L21 9.5 M12 15v6m-8.8-8.8c4 .6 6 2.5 6 8.7m11.6-8.7c-4 .6-6 2.5-6 8.7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14 M19 5 5 19"/></symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V3m1 1c5-4 9 4 14 0v9c-5 4-9-4-14 0"/></symbol>
+  </defs>
+</svg>
+<main id="show">
+  <header>
+    <a class="brand" href="drive.html?v=motosu10" aria-label="GR GT 富士スピードウェイ"><b>G</b><b>R</b><i>GT</i></a>
+    <span class="territory" lang="en">WEST FUJI</span>
+    <nav>
+      <a id="circuit" href="drive.html?v=motosu10"><svg><use href="#flag"/></svg>富士スピードウェイ</a>
+      <button class="mapSwitch"><svg><use href="#fold"/></svg>地図</button>
+    </nav>
+  </header>
+  <article id="hero" aria-label="出発地点">
+    <div class="still">
+      <img id="photo" alt="本栖湖と富士山" fetchpriority="high">
+      <button id="enlarge" aria-label="景色を拡大"><svg><use href="#full"/></svg></button>
+      <div class="caption">
+        <div class="above"><i></i><span id="english" lang="en">Lake Motosu</span></div>
+        <h1 id="name">本栖湖</h1>
+        <div class="stats"><span id="road"></span><span><svg><use href="#peak"/></svg>標高 <b id="altitude"></b> m</span></div>
+      </div>
+    </div>
+    <div class="details">
+      <p id="intro"></p>
+      <div class="actions">
+        <a id="go" href="drive.html?map=motosu&amp;v=motosu10">ここから走る<svg><use href="#arrow"/></svg></a>
+        <a id="auto" href="drive.html?map=motosu&amp;auto=1&amp;v=motosu10"><svg><use href="#wheel"/></svg>自動走行</a>
+        <a id="view" href="drive.html?map=motosu&amp;vista=1&amp;v=motosu10"><svg><use href="#peak"/></svg>展望</a>
+      </div>
+    </div>
+  </article>
+  <section class="locations" aria-labelledby="spots">
+    <div class="row">
+      <h2 id="spots">周遊スポット</h2>
+      <span class="count"><b id="index">01</b> / 12</span>
+      <div class="arrows"><button class="prev" aria-label="前のスポット"><svg><use href="#chevron"/></svg></button>
+        <button class="next" aria-label="次のスポット"><svg><use href="#chevron"/></svg></button>
+      </div>
+    </div>
+    <div id="previews"></div>
+  </section>
+  <footer>
+    <a href="drive.html?install=1&amp;v=motosu10">インストール</a>
+    <a href="drive.html?sound=1&amp;v=motosu10">V8サウンド</a>
+    <button id="about">このマップについて</button>
+  </footer>
+</main>
+<aside id="atlas" aria-label="周遊マップ">
+  <div id="geo" aria-label="北が上のコース図">
+    <div id="terrain">
+      <img class="range" src="ridges.webp?v=motosu10" alt="">
+      <img class="relief" src="relief.webp?v=motosu10" alt="">
+      <svg viewBox="0 0 1200 2140" id="lines" aria-hidden="true"></svg>
+    </div>
+    <div id="pins"></div>
+  </div>
+  <div class="atlasTitle">
+    <span>周遊マップ</span>
+    <h2>本栖湖 <i>―</i> 白糸ノ滝</h2>
+    <p>1周 <strong>51.75</strong> km</p>
+  </div>
+  <button id="closeMap" aria-label="地図を閉じる"><svg><use href="#close"/></svg></button>
+  <div class="north" aria-hidden="true">N<svg viewBox="0 0 20 24"><path d="M10 1 17 22 10 18 3 22Z"/></svg></div>
+  <div id="zoom">
+    <button id="zoomIn" aria-label="地図を拡大"><svg><use href="#plus"/></svg></button>
+    <button id="zoomOut" aria-label="地図を縮小"><svg><use href="#minus"/></svg></button>
+    <button id="fit" aria-label="地図を全体表示"><svg><use href="#full"/></svg></button>
+  </div>
+  <div class="mapCredit"><span id="scale">1 km</span><a href="CREDITS.txt" target="_blank" rel="noopener">国土地理院のデータを加工</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+</aside>
+<dialog id="info">
+  <button class="close" aria-label="閉じる"><svg><use href="#close"/></svg></button>
+  <h2>富士山西麓をひとめぐり</h2>
+  <p>本栖湖畔を出て、国道139号を南へ。朝霧高原を抜けて白糸ノ滝を訪れ、県道414号を北上します。本栖湖の周回と一部の往復を含めて約51.75 kmです。</p>
+  <p>「ここから走る」で運転、「自動走行」で周遊を開始します。手動操作で自動走行を解除できます。走行中は地名をタップすると、行き先を選び直せます。</p>
+  <p>「展望」は車を停めて周囲を見渡すモードです。滝や山頂、桟橋までの道は走れません。地図の標高と出発地点は車の位置を示します。</p>
+  <p>ゲーム内の景色は、国土地理院の標高・空中写真とOpenStreetMapを基に再構成しました。建物・植生・滝などには推定を含みます。実際の道路案内には使えません。</p>
+  <p>走行にはWebGPU対応ブラウザが必要です。地図と画像はWebGPUがなくてもご覧いただけます。</p>
+  <a href="CREDITS.txt" target="_blank" rel="noopener">出典とライセンス</a>
+</dialog>
+<dialog id="lightbox">
+  <button class="close" aria-label="閉じる"><svg><use href="#close"/></svg></button>
+  <img id="big" alt="">
+  <div class="lightbar"><button class="prev" aria-label="前の景色"><svg><use href="#chevron"/></svg></button><span id="bigName"></span>
+    <button class="next" aria-label="次の景色"><svg><use href="#chevron"/></svg></button>
+  </div>
+</dialog>
+<noscript>スポットを選択するには JavaScript をオンにしてください。</noscript>
+<script src="journey.js?v=motosu10"></script>
+<script src="course-chart.js?v=motosu10"></script>
+<script src="atlas.js?v=motosu10"></script>
+</body>
+</html>
+

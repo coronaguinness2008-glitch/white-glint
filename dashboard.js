@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), body=document.body, menu=$('settingsPanel');
 const params=new URLSearchParams(location.search);
+const tour=window.grgtTour;
 // Keep the executable and its packed shaders on the same release, even
 // when an earlier visit left a copy of one resource in the HTTP cache.
 const releaseQuery=new URL(document.currentScript.src).search;
@@ -108,6 +109,7 @@ function showTouch(){
 showTouch();
 let preview=false;
 const descriptions={
+  motosu:'本栖湖から望む富士山とGR GT',
   cockpit:'運転席から見た富士スピードウェイのストレート',
   circuit:'夕方の富士スピードウェイを走るGR GT',studio:'スタジオのGR GT',premiere:'プレミア照明で撮影したGR GT',
   skyline:'富士スピードウェイから望む雪の富士山',wet:'雨上がりのホームストレート'
@@ -123,13 +125,18 @@ function showView(view){
 }
 // Select the start image before issuing a request, including on deep links.
 if(!window.grgtSound.landing)showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):
-  window.initialDriveView===5&&innerHeight>innerWidth?'cockpit':'circuit');
+  tour.enabled?'motosu':window.initialDriveView===5&&innerHeight>innerWidth?'cockpit':'circuit');
 if(params.get('gallery')!=='1'&&!shotID&&!window.grgtInstall?.landing){
   $('quickView').hidden=false;
   if(window.startStudio&&window.initialStage>=2)$('quickView').href+='&stage='+params.get('stage');
   if(window.startStudio&&window.initialAngle>=0)$('quickView').href+='&angle='+window.initialAngle;
   if(window.startStudio&&params.get('doors')==='both')$('quickView').href+='&doors=both';
   if(window.startStudio&&initialCamera>=0)$('quickView').href+='&view='+shotNames[initialCamera];
+}
+if(tour.enabled&&!window.startStudio){
+  $('loading').classList.add('tour');
+  document.querySelector('#loading h1').textContent=tour.selected.name;
+  label('loadState','本栖湖と白糸ノ滝の周遊マップを準備中');
 }
 if(window.startStudio){
   $('loading').dataset.mode='studio';
@@ -218,11 +225,12 @@ function command(id,a=0,b=0){
     window.grgtSound.setMuted(!window.driveMuted);
     if(!menu.open)toast(window.driveMuted?'サウンド オフ':'サウンド オン');
   }
-  if(id===2)toast(studio?views[nextView]:names[nextCamera[cam]]);
+  if(id===2&&tour.vista)toast('運転に戻ります');
+  else if(id===2)toast(studio?views[nextView]:names[nextCamera[cam]]);
   if(id===29&&!studio)toast(names[a]);
   if(id===3||id===22)toast(studio?stages[(backdrop+1)%stages.length]:weather[(light+1)%3]);
   if(id===4)toast(quality?'パフォーマンス · 60 FPS 目標':'Ultra · 最高画質');
-  if(id===5){toast(studio?'初期視点に戻しました':'走行位置をリセットしました');if(studio)detailRow(false);}
+  if(id===5){toast(studio||tour.vista?'初期視点に戻しました':'走行位置をリセットしました');if(studio)detailRow(false);}
   if(id===12)toast(pace?'手動走行':'自動走行');
   if(id===20||id===5)holdMenu=false;
   if(id===11||id===20||id===5)menu.close();
@@ -294,7 +302,8 @@ window.addEventListener('deviceorientation',e=>{
 const bindings={Tab:1,KeyC:2,KeyL:3,KeyG:4,KeyR:5,KeyQ:6,KeyE:7,KeyB:8,KeyT:9,KeyM:10,
   KeyH:11,KeyN:12,KeyP:13,Digit1:14,Digit2:15,Digit3:16,Digit4:17,Home:20,KeyV:21};
 window.addEventListener('keydown',e=>{
-  if(!active||e.ctrlKey||e.altKey||e.metaKey||menu.open)return;
+  if(!active||e.ctrlKey||e.altKey||e.metaKey||menu.open||tour.open)return;
+  if(tour.enabled&&!studio&&!e.repeat&&tour.key(e.code)){e.preventDefault();return;}
   if(e.code==='Escape'){showMenu();return;}
   if(e.code==='KeyF'&&!e.repeat){driverView();return;}
   if(e.code in bindings||e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
@@ -416,14 +425,14 @@ function pinch(){
 let tap=null;
 canvas.onpointerdown=e=>{
   tap=hidden&&fingers.size===0?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;
-  if(!hidden&&!studio&&cam!==4)return;
+  if(!hidden&&!studio&&cam!==4&&!tour.vista)return;
   canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 };
 canvas.onpointermove=e=>{
   const last=fingers.get(e.pointerId);
   if(!last)return;
   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>6)tap=null;
-  if(!studio&&cam!==4)return;
+  if(!studio&&cam!==4&&!tour.vista)return;
   const two=fingers.size===2,old=two?pinch():0;
   fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(two)command(19,Math.log(Math.max(5,old)/Math.max(5,pinch())));
@@ -438,9 +447,10 @@ canvas.onpointerup=e=>{
   tap=null;
 };
 canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
-canvas.onwheel=e=>{if(studio||cam===4)command(19,clamp(.001*e.deltaY,-.25,.25));};
+canvas.onwheel=e=>{if(studio||cam===4||tour.vista)command(19,clamp(.001*e.deltaY,-.25,.25));};
 canvas.oncontextmenu=e=>e.preventDefault();
 window.pollControls=()=>{
+  if(tour.open||tour.vista){Module._pedals(0,0,0,0);return;}
   const key=(a,b)=>Number(keys.has(a)||keys.has(b));
   let steer=key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+input.steer+(tilt?tiltSteer:0);
   let gas=Math.max(input.gas,key('KeyW','ArrowUp'));
@@ -469,6 +479,7 @@ function toMap(t,d){
 }
 window.attachMap=data=>{
   loadStep('最初のフレームを描画しています',93);
+  if(tour.enabled)return tour.attach(data);
   const heading=Math.atan2(data[9]-data[1],data[8]-data[0]);
   const co=Math.cos(heading),si=Math.sin(heading);
   for(let i=0;i<4563;i++){
@@ -512,8 +523,11 @@ window.dashboard=d=>{
     $('cameraCycle').setAttribute('aria-label','視点切替　現在は'+names[cam]+'、次は'+names[nextCamera[cam]]);
     if(pace&&!dragging&&touch&&Number.isFinite(d[50]))paintSteering(d[50]*180/Math.PI/lockDegrees);
   }
+  if(!tour.enabled||studio){
   label('venue',studio?'SHOWROOM':'FUJI SPEEDWAY');
   label('place',studio?views[cam]:sectors.find(p=>d[8]<p[0])?.[1]||'Main Straight');
+  }
+  if(tour.enabled)tour.update(d);
   $('mode').querySelector('span').textContent=studio?'走行':'Studio';
   icon('mode',studio?'drive':'studio');icon('weather',['sun','sunset','cloud'][light]);icon('pauseButton',paused?'play':'pause');
   $('paused').hidden=!paused||studio;
@@ -580,6 +594,11 @@ async function startEngine(){
     }
   }catch{return failure(unavailable);}
   await window.grgtInstall?.control;
+  if(tour.enabled){
+    try{await tour.prepare(Module,loadStep);}catch(e){
+      console.error(e);return failure('周遊マップを読み込めませんでした。通信環境とChromeのバージョンをご確認ください。');
+    }
+  }
   const engine=document.createElement('script');
   engine.src=releaseFile('engine.js');
   engine.onerror=()=>failure(loadError);
@@ -588,4 +607,5 @@ async function startEngine(){
   });
   document.body.appendChild(engine);
 }
+if(tour.enabled)tour.connect(command,resetInput);
 if(!window.grgtInstall?.landing&&!window.grgtSound.landing)startEngine();
