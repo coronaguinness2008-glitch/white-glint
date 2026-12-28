@@ -119,10 +119,13 @@ function showView(view){
   if(!Object.hasOwn(descriptions,view))return;
   if(van){
     const key={studio:'color-'+window.vehiclePaint,circuit:'speedway',skyline:'motosu',motosu:'motosu',wet:'driver',cockpit:'cockpit'}[view];
-    $('cover').src=releaseFile('noah-'+key+'.webp');
+    const color=vehiclePaint&&['motosu','speedway'].includes(key)?'-'+vehiclePaint:'';
+    $('cover').src=releaseFile('noah-'+key+color+'.webp');
     $('cover').alt={studio:'ノア S-Z',circuit:'富士スピードウェイを走るノア',skyline:'本栖湖とノア',motosu:'本栖湖とノア',wet:'ノアの車内',cockpit:'ノアの運転席から見たホームストレート'}[view];
   }else{
-    $('cover').src=releaseFile(view+'.webp');
+    const outside=window.vehiclePaint&&['circuit','studio','premiere','motosu'].includes(view);
+    const tag=({premiere:'color',studio:'shop',circuit:'race',motosu:'lake'})[view];
+    $('cover').src=releaseFile((outside?'grgt-'+tag+'-'+vehiclePaint:view)+'.webp');
     $('cover').alt=descriptions[view];
   }
   $('cover').dataset.view=view;
@@ -135,7 +138,10 @@ if(!window.grgtSound.landing&&!window.grgtInstall.landing)showView(window.startS
   tour.enabled?'motosu':window.initialDriveView===5&&innerHeight>innerWidth?'cockpit':'circuit');
 if(params.get('gallery')!=='1'&&!shotID&&!window.grgtInstall?.landing){
   $('quickView').hidden=false;
-  if(van)$('quickView').href=$('loadFleet').href;
+  if(van||vehiclePaint){
+    $('quickView').href=$('loadFleet').href;
+    $('quickView').lastChild.nodeValue='車両ギャラリー';
+  }
   if(!van&&window.startStudio&&window.initialStage>=2)$('quickView').href+='&stage='+params.get('stage');
   if(window.startStudio&&window.initialAngle>=0)$('quickView').href+='&angle='+window.initialAngle;
   if(window.startStudio&&params.get('doors')==='both')$('quickView').href+='&doors=both';
@@ -170,7 +176,7 @@ function failure(s,software=false){
   $('loading').classList.add('preview');
   $('loading').classList.remove('done');
   label('loadState',s);
-  if(van&&window.startStudio){
+  if((van||vehiclePaint)&&window.startStudio){
     const dest=new URL($('quickView').href);
     dest.searchParams.set('preview','1');
     location.replace(dest);
@@ -546,8 +552,8 @@ window.dashboard=d=>{
   $('paused').hidden=!paused||studio;
   document.querySelector('nav .quality').textContent=quality?'Ultra':'60 FPS';
   label('speed',Math.round(d[0]));
+  fleetUI.reflect(d);
   if(van){
-    fleetUI.reflect(d);
     label('gear',d[66]?'B':'D');
     label('trans',d[64]<-1?'CHG':d[65]?'HEV':'EV');
     $('trans').classList.toggle('recovery',d[64]<-1);

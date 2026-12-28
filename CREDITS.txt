@@ -44,3 +44,13 @@ https://toyota.jp/pages/contents/request/webcatalog/noah/noah_main.pdf
 https://toyota.jp/pages/contents/noah/004_p_001/pdf/noah_spec_202609.pdf
 Trim, driving dynamics and equipment are visual and engineering approximations.
 This simulator is for entertainment and cannot be used for navigation.
+
+Traffic on the West Fuji tour
+Positions of five signalized junctions and the return lanes are derived from © OpenStreetMap contributors (ODbL 1.0).
+https://www.openstreetmap.org/copyright
+Reference for posted road sections, MLIT Road Traffic Census FY2021
+https://www.mlit.go.jp/road/census/r3/data/csv/kasyo19.csv
+https://www.mlit.go.jp/road/census/r3/data/csv/kasyo22.csv
+https://laws.e-gov.go.jp/law/335CO0000000270
+Speed caps are conservative gameplay values. Signal phases are simulated. No live traffic data is used.
+

@@ -9,8 +9,8 @@
 .noah #trans.electric{color:#8bdcff}
 .noah #trans.recovery{color:#66f0bd}
 .noah #trans{font-size:max(.69rem,11px)}
-.noah #soundPhoto{background:linear-gradient(90deg,#080c12,transparent 49%),linear-gradient(transparent 62%,#080c12 97%),url('noah-color-0.webp?v=noah11') right center/contain no-repeat}
-.noah #installLanding::before{background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent),url("noah-speedway.webp?v=noah11") center/cover}
+.noah #soundPhoto{background:linear-gradient(90deg,#080c12,transparent 49%),linear-gradient(transparent 62%,#080c12 97%),url('noah-color-0.webp?v=traffic13') right center/contain no-repeat}
+.noah #installLanding::before{background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent),url("noah-speedway.webp?v=traffic13") center/cover}
 #vanRail{position:relative;justify-self:start;overflow:visible}
 #vanRail button small{font-size:max(10px,.68rem);font-weight:550;letter-spacing:.025em;color:#91d4ff}
 #vanRail button[aria-expanded=true]{background:#ffffff21}
@@ -38,8 +38,8 @@
   .noah #showroom #details button{padding:0 .37rem}
 }
 @media(max-width:680px),(max-aspect-ratio:10/12){
-  .noah #soundPhoto{background:linear-gradient(transparent 62%,#080c12 98%),url("noah-color-0.webp?v=noah11") center center/contain no-repeat}
-  .noah #installLanding::before{background:linear-gradient(0deg,#090c11,transparent 46%),url("noah-speedway.webp?v=noah11") 52% center/cover}
+  .noah #soundPhoto{background:linear-gradient(transparent 62%,#080c12 98%),url("noah-color-0.webp?v=traffic13") center center/contain no-repeat}
+  .noah #installLanding::before{background:linear-gradient(0deg,#090c11,transparent 46%),url("noah-speedway.webp?v=traffic13") 52% center/cover}
   #vanRail .vanSheet{max-height:calc(100dvh - 135px)}
   #vanRail #vanDoorSwitch,#vanRail #vanPaintSwitch{font-size:11.5px;padding:0 .45rem}
   #vanRail #vanDoorSwitch small{display:none}
@@ -55,4 +55,37 @@
 @media(max-height:360px){
   #vanRail .vanSheet button{min-height:32px}
   #vanRail .vanSheet{max-height:calc(100dvh - 100px)}
+}
+
+#finishControl{display:flex;gap:.65rem;align-items:center;justify-content:space-between;padding:.56rem .73rem;margin-bottom:.52rem;border:1px solid #ffffff22;border-radius:.54rem;background:#ffffff06;font-size:max(.78rem,11px);line-height:1.38}
+#finishName{display:block;color:#fff;margin-top:.16rem;font-weight:550;letter-spacing:.02em}
+#finishControl>div:first-child{color:#b7c2cf}
+#finishChoices{display:flex;gap:.18rem;flex:none}
+#finishControl button{display:grid;place-items:center;padding:3px;min-height:0;min-width:0;width:clamp(28px,2.34rem,40px);aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:1.5px solid transparent;background:none;touch-action:pan-y}
+#finishChoices .paintSample{display:block;width:100%;height:100%}
+#finishChoices button[aria-pressed=true]{border-color:white}
+#vanRail .pair [data-act="24"] svg,#vanRail>[data-act="25"] svg{transform:scaleX(-1)}
+body:not(.noah) #vanRail #paintSheet>button small{font-size:10px;letter-spacing:.06rem;text-transform:uppercase;color:#afbed4}
+body:not(.noah) #vanRail #paintSheet>button[aria-pressed=true] small{color:#364055}
+body:not(.noah) #vanRail>[data-act] span{display:none}
+body:not(.noah) #vanRail>[data-act]{padding-inline:.31rem}
+#vanRail .vanSheet button[aria-pressed=true]{background:#fafafa;color:#13161b}
+@media(min-width:1310px) and (min-aspect-ratio:1.36){
+  body:not(.noah) #vanRail>[data-act] span{display:inline}
+  body:not(.noah) #vanRail>[data-act]{padding-inline:.54rem}
+}
+@media(max-width:440px){
+  #finishControl{align-items:flex-start;flex-direction:column;padding:.5rem .8rem;gap:.45rem}
+  #finishControl>div:first-child{display:flex;align-items:baseline;justify-content:space-between;width:100%}
+  #finishChoices{justify-content:space-around;width:100%}
+}
+@media(max-height:449px) and (min-width:601px){
+  #finishControl{padding:.32rem .66rem}
+  #finishControl button{width:32px}
+  #vanRail #paintSheet{max-height:calc(100dvh - 76px)}
+  #vanRail #paintSheet button{min-height:33px}
+}
+@media(max-width:360px){
+  body:not(.noah) #vanRail button{min-width:31px}
+  body:not(.noah) #showroom #viewTools span{display:none}
 }

@@ -6,11 +6,24 @@
   const imagePath=name=>name+'.webp'+release;
   const on=(b,v)=>b.setAttribute('aria-pressed',String(!!v));
   const plate=$('hero'),strip=$('strip'),dialog=$('routes'),paint=$('swatches');
-  const heroKey=()=>van?'noah-color-'+window.vehiclePaint:'premiere';
+  // Some cabin views only show the trim. Reuse those exact frames across
+  // finishes, while every exterior uses a render of the selected paint.
+  function fileAt(key){
+    const i=window.vehiclePaint;
+    if(van){
+      if(key==='cover')return 'noah-color-'+i;
+      const cabin=['noah-driver','noah-cabin','noah-seats'].includes(key);
+      return i&&!cabin?key+'-'+i:key;
+    }
+    const stock={cover:'premiere',shop:'studio',race:'circuit',lake:'motosu'};
+    if(key==='driver')return 'grgt-driver';
+    if(!i&&stock[key])return stock[key];
+    return 'grgt-'+(key==='cover'?'color':key)+'-'+i;
+  }
   // First frame and colour swatches use full-resolution WebGPU captures.
   // Studio links open the exact lens used here, with the selected finish.
   const catalog=van?[
-    ['front34','斜め前',heroKey()],
+    ['front34','斜め前','cover'],
     ['driver','運転席','noah-driver'],['second','2列目シート','noah-second'],
     ['rear34','斜め後ろ','noah-rear'],['open','ドア全開','noah-open'],
     ['seats','後席','noah-seats'],['cargo','荷室','noah-cargo'],
@@ -18,8 +31,11 @@
     ['profile','側面','noah-side'],['cockpit','フロントシート','noah-cabin'],
     ['front','正面','noah-front'],['rear','後ろ','noah-back']
   ]:[
-    ['front34','斜め前',heroKey()],['garage','ガレージ','studio'],
-    ['driver','運転席','cockpit'],['race','ホームストレート','circuit'],['lake','本栖湖','motosu']
+    ['front34','斜め前','cover'],['driver','運転席','driver'],
+    ['rear34','斜め後ろ','rear'],['garage','ガレージ','shop'],
+    ['race','ホームストレート','race'],['lake','本栖湖','lake'],
+    ['light','ヘッドライト','light'],['wheel','ホイール','wheel'],
+    ['profile','側面','side'],['front','正面','front'],['rear','後ろ','back']
   ];
   let cur=Math.max(0,catalog.findIndex(([v])=>v===q.get('view')));
   let map=pick(q.get('map'),['motosu','fuji'],van?'motosu':'fuji');
@@ -55,6 +71,7 @@
     let full=live+'&mode=studio&view='+pose;
     if(active==='open')full=full.replace('&view=front34','&view=rear34&doors=all');
     if(!van&&active==='front34')full+='&stage=premiere';
+    if(!van&&['rear34','light','wheel','profile','front','rear'].includes(active))full+='&stage=graphite';
     if(van&&['driver','second'].includes(pose))full+='&stage='+(pose==='driver'?'garage':'white');
     $('studio').href=full+(preview?'&gpu=1':'');
     $('audioLink').href=link('drive.html'+release+route()+'&sound=1');
@@ -72,7 +89,7 @@
     $('angle').textContent=title;
     $('number').textContent=String(cur+1).padStart(2,'0')+' / '+String(catalog.length).padStart(2,'0');
     plate.alt=name+'　'+title;
-    plate.src=imagePath(file);
+    plate.src=imagePath(fileAt(file));
     for(let i=0;i<strip.childElementCount;i++)on(strip.children[i],i===cur);
     if(scroll){
       strip.children[cur].scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -92,22 +109,25 @@
   function paintChange(i){
     finishAt(i);
     $('paintName').textContent=paints[i][1];
-    catalog[0][2]=heroKey();
-    strip.firstElementChild.firstElementChild.src=imagePath(heroKey());
+    for(const [idx,[,,key]] of catalog.entries()){
+      const image=strip.children[idx].firstElementChild;
+      const path=imagePath(fileAt(key));
+      if(image.getAttribute('src')!==path)image.src=path;
+    }
     [...$('colors').children].forEach((b,k)=>on(b,k===i));
     select(0);
   }
   plate.onload=()=>plate.style.setProperty('--aspect',plate.naturalWidth/plate.naturalHeight);
   plate.onerror=()=>tip('この写真を読み込めませんでした。通信状態をご確認ください。');
-  plate.src=imagePath(catalog[cur][2]);
+  plate.src=imagePath(fileAt(catalog[cur][2]));
   for(const [i,[pose,title,file]] of catalog.entries()){
     const b=document.createElement('button'),img=new Image();
     img.alt='';img.draggable=false;img.decoding='async';
     b.setAttribute('aria-label',title);b.title=title;b.dataset.view=pose;
-    img.src=imagePath(file);b.append(img);strip.append(b);
+    img.src=imagePath(fileAt(file));b.append(img);strip.append(b);
     b.onclick=()=>select(i);
   }
-  if(van){
+  {
     paint.hidden=false;
     paints.forEach(([code,title,color],i)=>{
       const b=document.createElement('button');

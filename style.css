@@ -483,7 +483,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 #saveStatus{font-size:max(11px,.71rem);color:#cbd2de}
 #installApp.available{background:#f4f7fb;color:#11151d;font-weight:650}
 #installLanding{position:absolute;inset:0;display:flex;align-items:safe center;isolation:isolate;background:#090c11;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=noah11") 72% 58%/cover no-repeat}
+#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=traffic13") 72% 58%/cover no-repeat}
 .installContent{width:min(40vw,29rem);margin-left:max(5vw,var(--safeX));padding:var(--safeY) 0}
 .installIdentity,.playLinks,.playLinks a{display:flex;align-items:center}
 .installIdentity{gap:1.21rem;margin-bottom:1.79rem}
@@ -515,7 +515,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 }
 @media(max-aspect-ratio:6/5){
   #installLanding{align-items:flex-start}
-  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=noah11") 100% 60%/cover no-repeat}
+  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=traffic13") 100% 60%/cover no-repeat}
   .installContent{width:min(88vw,32rem);margin:min(74vw,40vh) auto 0;padding:0 0 var(--safeY)}
   .installIdentity{margin-bottom:1.56rem}
   #installLanding #installHint{font-size:13px}
@@ -559,7 +559,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 
 /* Full-screen sound audition. Stays usable on a phone without WebGPU. */
 #soundLanding{position:absolute;inset:0;isolation:isolate;background:#080c12;overflow:auto;display:flex;align-items:safe center;overscroll-behavior:contain;touch-action:pan-y}
-#soundPhoto{position:fixed;z-index:-1;right:0;top:50%;width:69%;aspect-ratio:16/9;transform:translateY(-50%);background:linear-gradient(90deg,#080c12,transparent 24%),linear-gradient(#080c12,transparent 23%,transparent 74%,#080c12),url("premiere.webp?v=noah11") center center / 104% auto no-repeat}
+#soundPhoto{position:fixed;z-index:-1;right:0;top:50%;width:69%;aspect-ratio:16/9;transform:translateY(-50%);background:linear-gradient(90deg,#080c12,transparent 24%),linear-gradient(#080c12,transparent 23%,transparent 74%,#080c12),url("premiere.webp?v=traffic13") center center / 104% auto no-repeat}
 .soundContent{margin-left:max(5vw,var(--safeX));width:min(31vw,28rem);padding:var(--safeY) 0}
 .soundIdentity{display:flex;align-items:center;gap:1.39rem;letter-spacing:.21em;font-size:max(10px,.71rem);font-weight:660}
 .soundIdentity>div+div{border-left:1px solid #ffffff53;padding:.21rem 0 .21rem 1.32rem;color:#d9dde6}
@@ -593,7 +593,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 }
 @media(max-aspect-ratio:1/1){
   #soundLanding{align-items:flex-start}
-  #soundPhoto{position:absolute;inset:0 0 auto;width:100%;height:60vw;transform:none;background:linear-gradient(transparent 63%,#080c12 99%),url("premiere.webp?v=noah11") center center / cover no-repeat}
+  #soundPhoto{position:absolute;inset:0 0 auto;width:100%;height:60vw;transform:none;background:linear-gradient(transparent 63%,#080c12 99%),url("premiere.webp?v=traffic13") center center / cover no-repeat}
   .soundContent{margin:min(51vw,68vh) auto 0;width:min(88vw,34rem);padding:0 0 var(--safeY)}
   .soundContent h1{font-size:min(8.22vw,3.17rem);margin:1.77rem 0 .74rem}
   .soundView button{min-height:39px}
@@ -725,5 +725,30 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
   #tourBar{left:6px}
   #tourBar button{padding-inline:.37rem}
   #placeList>div{padding-inline:.81rem;gap:.46rem}
+}
+
+
+/* Road information stays clear of the virtual steering wheel and pedals. */
+#signalAdvice{position:absolute;top:calc(100% + .54rem);left:-1px;display:flex;align-items:center;gap:.56rem;white-space:nowrap;background:#0a121cdb;border:1px solid #ffffff36;border-radius:.64rem;color:white;padding:.42rem .75rem .42rem .5rem;font-size:max(.74rem,11px);font-weight:600;box-shadow:0 3px 10px #03050a28;pointer-events:none}
+#signalAdvice .lightUnit{display:flex;gap:.24rem;border-radius:2rem;background:#04070a;padding:.29rem;border:1px solid #ffffff31}
+#signalAdvice i{display:block;width:max(9px,.69rem);height:max(9px,.69rem);border-radius:100%;background:#333943}
+#signalAdvice[data-phase="0"] i:first-child{background:#1af0b7;box-shadow:0 0 .42rem #0dd78dbd}
+#signalAdvice[data-phase="1"] i:nth-child(2){background:#ffc439;box-shadow:0 0 .42rem #ffbf23cf}
+#signalAdvice[data-phase="2"] i:last-child{background:#ff3940;box-shadow:0 0 .42rem #ff2027d1}
+#lineDistance{color:#d1dbe9;text-align:right;font-variant-numeric:tabular-nums;min-width:3em}
+.western:not(.cockpit) #speedBox::before{content:'';position:absolute;inset:-30% -47% -75%;background:radial-gradient(ellipse closest-side at 50% 38%,#070a12ac,#070a1248 60%,transparent);z-index:-1}
+#limitBadge{position:absolute;display:grid;place-items:center;right:calc(100% + .31rem);top:28%;transform:translateY(-50%);font:800 max(13px,1.02rem)/1 Inter;letter-spacing:-.05em;color:#164174;background:#fff;text-shadow:none;width:max(30px,2.36rem);aspect-ratio:1;border:solid max(3px,.25rem) #ea3343;border-radius:50%;box-shadow:0 0 0 1.1px #fff,0 2px 10px #090e1963}
+#limitBadge.exceed{color:#ba0b24;box-shadow:0 0 0 1px #fff,0 0 1.15rem .21rem #ef1b2d88}
+#junctions{display:flex;align-items:center;gap:.55rem;padding:.57rem 1rem;border-top:1px solid #ffffff23;font-size:max(12px,.81rem);color:#c5cfda}
+#junctions select{min-width:0;flex:1 1 auto;background:#202a36;color:white;border:1px solid #ffffff30;font:inherit;border-radius:.47em;padding:.53rem .44rem}
+#junctions button{background:#f7f9ff;color:#111c2b;min-height:37px;font-size:inherit;font-weight:650;padding-inline:.86rem;white-space:nowrap}
+@media(max-height:420px){
+  #signalAdvice{top:calc(100% + 4px);padding-block:3px}
+  #junctions{padding-block:.39rem}
+}
+@media(max-width:420px){
+  #junctions{padding-inline:.66rem;gap:.38rem}
+  #junctions label{display:none}
+  #limitBadge{right:calc(100% + .17rem);width:26px;font-size:11px}
 }
 

@@ -89,8 +89,8 @@ h2{font-size:1.14rem;letter-spacing:.04em;margin:0}
 .ways,.pairs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .ways button{height:clamp(100px,19vh,155px);background-position:center;background-size:cover;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:1rem;border-radius:.74rem;gap:.27rem;font-size:.97rem;border:2px solid transparent;text-shadow:0 1px 9px #000}
 .ways span{font-size:.76em;color:#d1dde9}
-#west{background-image:linear-gradient(transparent,#040b19e8),url('spot-kouan.webp?v=noah11')}
-#track{background-image:linear-gradient(transparent,#040b19e8),url('skyline.webp?v=noah11')}
+#west{background-image:linear-gradient(transparent,#040b19e8),url('spot-kouan.webp?v=traffic13')}
+#track{background-image:linear-gradient(transparent,#040b19e8),url('skyline.webp?v=traffic13')}
 #depart{width:100%;justify-content:space-between;padding:1.1em .2em;font-size:.86em;color:#deebff}
 .pairs{margin:.4rem 0 1.2rem}
 .pairs button,#begin{min-height:48px;gap:.67em;border:1px solid #fff2;border-radius:.58rem;font-weight:550;font-size:.86rem}
@@ -213,6 +213,15 @@ h2{font-size:1.14rem;letter-spacing:.04em;margin:0}
 @media(max-width:710px) and (orientation:landscape){
   #location svg:first-child{display:none}.actions>*{padding-inline:.77em}
   #spec{max-width:12.5em}
+}
+@media(max-width:500px){
+  body:not(.noah) #colors{gap:clamp(2px,1.7vw,8px)}
+  body:not(.noah) #colors button{width:clamp(29px,8.9vw,38px)}
+}
+@media(max-width:900px) and (orientation:landscape){
+  body:not(.noah) #colors{gap:2px}
+  body:not(.noah) #swatches{top:3%;gap:.3rem}
+  body:not(.noah) #paintName{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 

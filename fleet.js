@@ -6,44 +6,53 @@ window.fleet=(()=>{
   const release=new URL(document.currentScript.src).search;
   const onShelf=location.pathname.endsWith('/garage.html');
   const models=['grgt','noah'];
-  const paints=[
-    ['089','プラチナホワイトパールマイカ','#f3f4f2'],
-    ['229','ニュートラルブラック','#212329'],
-    ['1K0','メタルストリームメタリック','#9199a5']
-  ];
-  let preference='',finish='';
-  try{
-    preference=localStorage.getItem('fuji.vehicle')||'';
-    finish=localStorage.getItem('fuji.paint')||'';
-  }catch{}
+  const catalog={
+    noah:[
+      ['089','プラチナホワイトパールマイカ','#f3f4f2'],
+      ['229','ニュートラルブラック','#212329'],
+      ['1K0','メタルストリームメタリック','#9199a5']
+    ],
+    grgt:[
+      ['gunmetal','ガンメタリック','#505868'],
+      ['white','ホワイト','#f5f5f4'],
+      ['red','メタリックレッド','#cf1925'],
+      ['blue','ディープブルー','#16397b'],
+      ['silver','シルバー','#acb5be']
+    ]
+  };
+  const stored=key=>{try{return localStorage.getItem(key);}catch{return null;}};
+  // Keep the NOAH key used in the first garage release.
+  const finishKey=id=>id==='noah'?'fuji.paint':'fuji.grgt.paint';
+  const preference=stored('fuji.vehicle');
   const forced=query.get('car');
   const car=models.includes(forced)?forced:query.has('shot')?'grgt':
     models.includes(preference)?preference:onShelf?'noah':'grgt';
   const van=window.noahSelected=car==='noah';
   const name=van?'NOAH':'GR GT';
-  const paintIndex=code=>paints.findIndex(([id],i)=>id===code||String(i)===code);
-  window.vehiclePaint=van?Math.max(0,paintIndex(query.get('paint')||finish)):0;
+  const paints=catalog[car];
+  function indexOf(vehicle,code){
+    return Math.max(0,catalog[vehicle].findIndex(([id],i)=>id===code||String(i)===code));
+  }
+  window.vehiclePaint=indexOf(car,query.get('paint')||(query.has('shot')?null:stored(finishKey(car))));
   function remember(){
     try{
       localStorage.setItem('fuji.vehicle',car);
-      if(van)localStorage.setItem('fuji.paint',paints[window.vehiclePaint][0]);
+      localStorage.setItem(finishKey(car),paints[window.vehiclePaint][0]);
     }catch{}
   }
   if(!query.has('shot')&&(forced===car||onShelf))remember();
   function link(to,vehicle=car){
     const url=new URL(to,location.href);
     url.searchParams.set('car',vehicle);
-    if(vehicle==='noah')url.searchParams.set('paint',paints[van?window.vehiclePaint:Math.max(0,paintIndex(finish))][0]);
-    else url.searchParams.delete('paint');
+    const chosen=vehicle===car?window.vehiclePaint:indexOf(vehicle,stored(finishKey(vehicle)));
+    url.searchParams.set('paint',catalog[vehicle][chosen][0]);
     return url.pathname.split('/').pop()+url.search+url.hash;
   }
   function finishAt(index){
-    if(!van||!paints[index])return;
-    window.vehiclePaint=index;remember();
-    const url=new URL(location.href);
-    url.searchParams.set('paint',paints[index][0]);
-    url.searchParams.set('car',car);
-    history.replaceState(null,'',url);
+    if(!paints[index])return;
+    window.vehiclePaint=index;
+    remember();
+    history.replaceState(null,'',link(location.href));
   }
   // Separately compressed, same packed mesh as the native renderer. Unpack
   // into MEMFS before the C++ renderer starts, without a second WASM copy.

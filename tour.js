@@ -9,6 +9,11 @@ window.grgtTour=(()=>{
   const selected=places.find(p=>p.id===station)||places[0];
   const enabled=query.get('map')==='motosu'&&!query.has('shot');
   window.westernTour=enabled;
+  const crossings=[
+    ['motosu','本栖'],['fumoto','麓朝霧'],['inokashira','猪之頭入口'],
+    ['chikusan','畜産試験場北'],['shiraito','白糸ノ滝方面分岐']
+  ];
+  window.initialJunction=crossings.findIndex(p=>p[0]===query.get('junction'))+1;
   window.initialStop=selected.idx;
   window.startVista=query.get('vista')==='1';
   window.autoTour=query.get('auto')==='1';
@@ -39,6 +44,7 @@ window.grgtTour=(()=>{
     if(dialog.open)dialog.close();
     run(30,place.idx,Number(vista));
     const url=new URL(location.href);
+    url.searchParams.delete('junction');
     url.searchParams.set('stop',place.id);
     if(vista)url.searchParams.set('vista','1');else url.searchParams.delete('vista');
     history.replaceState(null,'',url);
@@ -70,6 +76,22 @@ window.grgtTour=(()=>{
     $('tourVista').onclick=$('vistaBack').onclick=toggleView;
     $('vistaPrev').onclick=()=>previousNext(-1);
     $('vistaNext').onclick=()=>previousNext(1);
+    const choice=$('crossingChoice');
+    crossings.forEach(([id,title],idx)=>{
+      const option=new Option(title,id);
+      choice.add(option);
+      if(idx+1===window.initialJunction)choice.selectedIndex=idx;
+    });
+    $('junctions').onsubmit=e=>{
+      e.preventDefault();
+      resume=false;reset();dialog.close();
+      run(37,choice.selectedIndex+1);
+      const url=new URL(location.href);
+      url.searchParams.set('junction',choice.value);
+      for(const key of ['stop','vista'])url.searchParams.delete(key);
+      history.replaceState(null,'',url);
+      document.title=crossings[choice.selectedIndex][1]+' · '+window.fleet.name;
+    };
     $('placesClose').onclick=()=>dialog.close();
     dialog.addEventListener('close',()=>{
       if(resume)command(13);
@@ -99,13 +121,13 @@ window.grgtTour=(()=>{
     const raw=await response.arrayBuffer();
     const table=new DataView(raw);
     const signature=table.getUint32(0,false);
-    if(signature!==0x57465231)throw Error('Tour format');
-    const names=['course.bin','terrain.bin','trees.bin','villages.bin','wayfinding.png'];
+    if(signature!==0x57465232)throw Error('Tour format');
+    const names=['course.bin','terrain.bin','trees.bin','villages.bin','wayfinding.png','traffic.bin'];
     const sizes=names.map((_,i)=>table.getUint32(4+4*i,true));
     const size=sizes.reduce((a,b)=>a+b,0);
     if(size>64*1024*1024||sizes[0]!==51747*32)throw Error('Tour size');
     loadStep('地形と道路を展開中',17);
-    const stream=new Blob([new Uint8Array(raw,24)]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const stream=new Blob([new Uint8Array(raw,4+4*names.length)]).stream().pipeThrough(new DecompressionStream('gzip'));
     let bytes=new Uint8Array(await new Response(stream).arrayBuffer());
     if(bytes.length!==size)throw Error('Incomplete map');
     (module.preRun||=[]).push(()=>{
@@ -155,6 +177,22 @@ window.grgtTour=(()=>{
     $('tourBar').hidden=!!view||studio||d[15]===4;
     $('vistaBar').hidden=!view;
     $('tourAuto').setAttribute('aria-pressed',String(!!d[21]));
+    const badge=$('limitBadge'),signal=$('signalAdvice');
+    badge.hidden=studio||!!view||d[15]===4||!d[67];
+    signal.hidden=badge.hidden||d[68]<0||d[70]>156;
+    if(!badge.hidden){
+      setText(badge,String(d[67]));
+      badge.classList.toggle('exceed',d[0]>d[67]+.05);
+      badge.setAttribute('aria-label','区間の速度上限 '+d[67]+' km/h');
+    }
+    if(!signal.hidden){
+      const id=d[68]>>1,aspect=d[69]|0;
+      const title=crossings[id][1];
+      signal.dataset.phase=String(aspect);
+      signal.setAttribute('aria-label',title+'　'+['青信号','黄信号','赤信号'][aspect]);
+      setText($('signalName'),title);
+      setText($('lineDistance'),distance(d[70]));
+    }
     if(studio)return;
     const road=roads.find(r=>stationM<r[0])?.[1]||'本栖湖畔線';
     setText($('venue'),'WEST FUJI');
