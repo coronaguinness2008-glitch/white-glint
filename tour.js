@@ -14,13 +14,13 @@ window.grgtTour=(()=>{
   window.autoTour=query.get('auto')==='1';
   window.tourLight=Math.max(0,['day','sunset','rain'].indexOf(query.get('light')));
   window.mapSamples=Math.min(16,Math.max(0,Number(query.get('frames'))|0));
-  const tourURL=place=>'motosu.html'+version+'#'+place.id;
-  const gameURL='drive.html'+version;
+  const tourURL=place=>window.fleet.link('motosu.html'+version+'#'+place.id);
+  const gameURL=window.fleet.link('drive.html'+version);
   $('tourLink').href=$('changeWorld').href=tourURL(selected);
   $('leaveTour').href=gameURL;
   if(!enabled)return {enabled:false};
   document.body.classList.add('western');
-  document.title=selected.name+' · GR GT';
+  document.title=selected.name+' · '+window.fleet.name;
   $('changeWorld').querySelector('b').textContent='富士スピードウェイ';
   $('changeWorld').href=gameURL;
   $('tourLink').firstChild.nodeValue='周遊マップへ';
@@ -42,7 +42,7 @@ window.grgtTour=(()=>{
     url.searchParams.set('stop',place.id);
     if(vista)url.searchParams.set('vista','1');else url.searchParams.delete('vista');
     history.replaceState(null,'',url);
-    document.title=place.name+' · GR GT';
+    document.title=place.name+' · '+window.fleet.name;
   }
   function previousNext(step){
     request(1+((view||nearby)-1+step+places.length)%places.length,!!view);
@@ -108,7 +108,7 @@ window.grgtTour=(()=>{
     const stream=new Blob([new Uint8Array(raw,24)]).stream().pipeThrough(new DecompressionStream('gzip'));
     let bytes=new Uint8Array(await new Response(stream).arrayBuffer());
     if(bytes.length!==size)throw Error('Incomplete map');
-    module.preRun=[()=>{
+    (module.preRun||=[]).push(()=>{
       module.FS.mkdirTree('/data/motosu');
       let i=0;
       names.forEach((name,n)=>{
@@ -116,8 +116,8 @@ window.grgtTour=(()=>{
         i+=sizes[n];
       });
       bytes=null;
-    }];
-    loadStep('GR GTと周辺の景色を準備中',22);
+    });
+    loadStep(window.fleet.name+'と周辺の景色を準備中',22);
   }
   function attach(route){data=route;}
   let prevStation=-1;

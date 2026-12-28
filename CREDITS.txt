@@ -34,3 +34,13 @@ https://github.com/emscripten-core/emscripten
 https://github.com/g-truc/glm
 https://github.com/nothings/stb
 Native build also uses GLFW, glfw3webgpu, miniaudio and nlohmann/json.
+NOAH S-Z HEV · Japan, 2WD, seven seats
+Original parametric vehicle, instruments and engine synthesis for this project.
+Photo studies and specifications
+https://toyota.jp/noah/design/
+https://toyota.jp/noah/usability/
+https://toyota.jp/noah/performance/
+https://toyota.jp/pages/contents/request/webcatalog/noah/noah_main.pdf
+https://toyota.jp/pages/contents/noah/004_p_001/pdf/noah_spec_202609.pdf
+Trim, driving dynamics and equipment are visual and engineering approximations.
+This simulator is for entertainment and cannot be used for navigation.

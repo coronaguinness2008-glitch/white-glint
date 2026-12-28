@@ -1,6 +1,7 @@
 'use strict';
 let audio,processor;
 window.grgtSound=(()=>{
+  const hybrid=window.noahSelected;
   const file=name=>name+release;
   const release=new URL(document.currentScript.src).search;
   const byId=id=>document.getElementById(id);
@@ -8,7 +9,7 @@ window.grgtSound=(()=>{
   const keys=['masterLevel','engineLevel','roadLevel'];
   const defaults=[82,100,94];
   const storage='grgt.mix.v1';
-  const latest=new Float32Array(36);
+  const latest=new Float32Array(40);
   let values=defaults.slice(),muted=false,loading,loaded=false,wasm,trace,previewId=0;
   let preview=false,cabin=false,failed=false,hidden=document.hidden;
   try{
@@ -66,15 +67,17 @@ window.grgtSound=(()=>{
   };
   function readout(frame){
     const t=frame/60,at=frame*latest.length;
-    const rpm=trace?Math.round(trace[at]):935;
+    const rpm=trace?Math.round(trace[at]):hybrid?0:935;
     byId('sampleProgress').style.setProperty('--progress',(100*t/16)+'%');
     byId('sampleTime').textContent='0:'+String(Math.floor(t)).padStart(2,'0');
     if(!landing)return;
     byId('sampleSpeed').textContent=trace?Math.round(trace[at+3]*3.6):0;
     byId('sampleRev').textContent=rpm;
-    byId('sampleGear').textContent=trace?trace[at+4]:1;
-    byId('revBand').style.setProperty('--rpm',Math.min(100,rpm/80)+'%');
-    byId('sampleStage').textContent=preview?(t<1.6?'アイドリング':t<9.3?'フル加速':
+    byId('sampleGear').textContent=hybrid?'D':trace?trace[at+4]:1;
+    byId('revBand').style.setProperty('--rpm',Math.min(100,rpm/(hybrid?52:80))+'%');
+    byId('sampleStage').textContent=preview?hybrid?(
+      t<.48?'発進準備':t<3.6?'EV走行':t<9.74?'ハイブリッド加速':t<10.35?'アクセルオフ':
+      trace[at+3]>.4?'回生ブレーキ':'停車'):(t<1.6?'アイドリング':t<9.3?'フル加速':
       t<9.68?'アクセルオフ':t<12.13?'ブレーキング':t<13.28?'後輪スキッド':t<14.3?'減速':'停車'):'メインストレート';
   }
   function stop(){
@@ -169,7 +172,7 @@ window.grgtSound=(()=>{
     preview=true;status();readout(0);
     try{
       const [node,recording]=await Promise.all([unlock(),trace||
-        download('launch.bin').then(buffer=>new Float32Array(buffer))]);
+        download(window.noahSelected?'hybrid.bin':'launch.bin').then(buffer=>new Float32Array(buffer))]);
       if(id!==previewId)return;
       if(!node||recording.length!==latest.length*60*16)throw Error('Incomplete recording');
       trace=recording;
@@ -203,7 +206,7 @@ window.grgtSound=(()=>{
   window.addEventListener('pageshow',show);
   document.addEventListener('visibilitychange',()=>document.hidden?hide():show());
   if(landing){
-    document.title='GR GT · V8 サウンド';
+    document.title=hybrid?'NOAH · ハイブリッドサウンド':'GR GT · V8 サウンド';
     byId('scene').hidden=byId('hud').hidden=byId('loading').hidden=true;
     byId('soundLanding').hidden=false;
     byId('sampleConsole').append(byId('mixPanel'));

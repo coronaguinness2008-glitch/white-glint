@@ -1,7 +1,7 @@
 {
   "name": "GR GT · Fuji Speedway",
   "short_name": "GR GT",
-  "description": "富士スピードウェイと本栖湖・白糸ノ滝をGR GTでドライブ。運転席視点、ハンドル操作、V8サウンドが楽しめる非公式3Dシミュレーター。",
+  "description": "富士スピードウェイと本栖湖・白糸ノ滝をノアとGR GTでドライブ。運転席視点、ハンドル操作、V8とハイブリッドサウンドが楽しめる非公式3Dシミュレーター。",
   "lang": "ja",
   "start_url": "./?app=1",
   "scope": "./",
@@ -19,8 +19,8 @@
   "shortcuts": [
     {"name": "運転席から走る", "url": "./?camera=cockpit", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
     {"name": "本栖湖・白糸ノ滝", "url": "./motosu.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "V8サウンドを聴く", "url": "./drive.html?sound=1", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "ガレージを開く", "url": "./?mode=studio", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+    {"name": "V8サウンドを聴く", "url": "./drive.html?sound=1&car=grgt", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "車種を選ぶ", "url": "./garage.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
   ],
   "screenshots": [
     {"src": "circuit.webp", "sizes": "1920x1080", "type": "image/webp", "form_factor": "wide", "label": "夕暮れの富士スピードウェイを走行"},

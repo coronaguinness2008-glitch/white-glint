@@ -1,6 +1,13 @@
 'use strict';
 (()=>{
   const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q));
+  document.querySelector('.brand').id='garageLink';
+  document.querySelector('.brand').setAttribute('aria-label','車種を選ぶ');
+  document.querySelector('.brand').title='車種を選ぶ';
+  document.querySelectorAll('a[href^="drive.html"]').forEach(el=>{
+    if(window.noahSelected&&el.textContent.includes('V8サウンド'))el.textContent=el.textContent.replace('V8サウンド','ハイブリッド試聴');
+    el.href=window.fleet.link(el.href);
+  });
   const stops=window.grgtJourney,chart=window.grgtChart,version=new URL(document.currentScript.src).search;
   const rail=$('previews'),geo=$('geo'),atlas=$('atlas'),box=$('lightbox');
   const narrow=matchMedia('(max-width:1010px), (max-height:629px)');
@@ -31,7 +38,8 @@
   }
   function select(index,init=false){
     selected=(index+stops.length)%stops.length;
-    const place=stops[selected],url='drive.html'+version+'&map=motosu&stop='+place.id;
+    const place=stops[selected],url=window.fleet.link('drive.html'+version+'&map=motosu&stop='+place.id);
+    $('garageLink').href=window.fleet.link('garage.html'+version+'&map=motosu&stop='+place.id);
     $('name').textContent=place.name;
     $('english').textContent=place.en;
     $('altitude').textContent=place.alt;

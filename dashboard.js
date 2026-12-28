@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), body=document.body, menu=$('settingsPanel');
 const params=new URLSearchParams(location.search);
-const tour=window.grgtTour;
+const tour=window.grgtTour, fleetUI=window.fleetUI, van=window.noahSelected;
 // Keep the executable and its packed shaders on the same release, even
 // when an earlier visit left a copy of one resource in the HTTP cache.
 const releaseQuery=new URL(document.currentScript.src).search;
@@ -10,19 +10,20 @@ const releaseFile=name=>name+releaseQuery;
 window.shotID=['','studio','rear','straight','braking','sector3','skid','gravel','cockpit','cockpit-bend'].indexOf(params.get('shot')||'');
 if(shotID<0)window.shotID=0;
 window.shotSamples=Math.max(1,Math.min(16,Number(params.get('samples'))||2));
-const shotNames=['front','front34','rear','rear34','orbit','profile','top','cockpit','wheel','light','scoop','diffuser','driver','gill'];
-const stages=['ガレージ','ホワイト','グラファイト','プレミア'];
+const shotNames=van?fleetUI.stations:['front','front34','rear','rear34','orbit','profile','top','cockpit','wheel','light','scoop','diffuser','driver','gill'];
+const stages=['ガレージ','ホワイト','グラファイト'];
+if(!van)stages.push('プレミア');
 const initialCamera=shotNames.indexOf(params.get('view'));
-window.initialDriveView=params.get('camera')==='cockpit'?5:0;
+window.initialDriveView=Math.max(0,['chase','hood','bumper','tv','orbit','cockpit'].indexOf(params.get('camera')));
 window.initialView=initialCamera<0||initialCamera===4?1:initialCamera;
 const angle=params.has('angle')?Number(params.get('angle')):NaN;
 window.initialAngle=Number.isFinite(angle)?((angle%360)+360)%360:-1;
-window.initialStage=Math.max(0,['garage','white','graphite','premiere'].indexOf(params.get('stage')));
-window.initialDoors=['closed','left','right','both'].indexOf(params.get('doors'));
+window.initialStage=van&&!params.has('stage')?2:Math.min(stages.length-1,Math.max(0,['garage','white','graphite','premiere'].indexOf(params.get('stage'))));
+window.initialDoors=van?fleetUI.doors:['closed','left','right','both'].indexOf(params.get('doors'));
 window.initialSpin=params.get('spin')==='1';
 window.startClean=params.get('hud')==='0';
 window.startStudio=params.get('mode')==='studio'||((initialCamera>=0||window.initialAngle>=0)&&!params.has('mode'));
-if(window.startStudio)document.title='GR GT · Showroom';
+if(window.startStudio)document.title=window.fleet.name+' · Showroom';
 let active=false,studio=false,hidden=false,paused=false,quality=true;
 let holdMenu=false;
 let cam=0,light=0,pace=false,tilt=false,tiltSteer=0,zero=null,wake=null,toastHandle;
@@ -79,7 +80,7 @@ meterSlider.oninput=e=>{
 $('evReset').onclick=()=>{applyExposure(0,true);meterPreview();};
 const names=['追走','ボンネット','バンパー','コースサイド','自由視点','運転席'];
 const nextCamera=[5,2,3,4,0,1];
-const views=['正面','斜め前','後ろ','斜め後ろ','自由視点','側面','上面','室内','ホイール','ヘッドライト','ボンネット','ディフューザー','運転席','フェンダーダクト'];
+const views=van?fleetUI.views:['正面','斜め前','後ろ','斜め後ろ','自由視点','側面','上面','室内','ホイール','ヘッドライト','ボンネット','ディフューザー','運転席','フェンダーダクト'];
 let backdrop=0, currentSource=-1, nextView=0;
 const cameraButtons=Array.from(document.querySelectorAll('[data-cam]'));
 function detailRow(show){
@@ -116,19 +117,26 @@ const descriptions={
 };
 function showView(view){
   if(!Object.hasOwn(descriptions,view))return;
-  $('cover').src=releaseFile(view+'.webp');
-  $('cover').alt=descriptions[view];
+  if(van){
+    const key={studio:'color-'+window.vehiclePaint,circuit:'speedway',skyline:'motosu',motosu:'motosu',wet:'driver',cockpit:'cockpit'}[view];
+    $('cover').src=releaseFile('noah-'+key+'.webp');
+    $('cover').alt={studio:'ノア S-Z',circuit:'富士スピードウェイを走るノア',skyline:'本栖湖とノア',motosu:'本栖湖とノア',wet:'ノアの車内',cockpit:'ノアの運転席から見たホームストレート'}[view];
+  }else{
+    $('cover').src=releaseFile(view+'.webp');
+    $('cover').alt=descriptions[view];
+  }
   $('cover').dataset.view=view;
   for(const b of document.querySelectorAll('[data-view][aria-pressed]')){
     b.setAttribute('aria-pressed',String(b.dataset.view===view));
   }
 }
 // Select the start image before issuing a request, including on deep links.
-if(!window.grgtSound.landing)showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):
+if(!window.grgtSound.landing&&!window.grgtInstall.landing)showView(window.startStudio?(window.initialStage===3?'premiere':'studio'):
   tour.enabled?'motosu':window.initialDriveView===5&&innerHeight>innerWidth?'cockpit':'circuit');
 if(params.get('gallery')!=='1'&&!shotID&&!window.grgtInstall?.landing){
   $('quickView').hidden=false;
-  if(window.startStudio&&window.initialStage>=2)$('quickView').href+='&stage='+params.get('stage');
+  if(van)$('quickView').href=$('loadFleet').href;
+  if(!van&&window.startStudio&&window.initialStage>=2)$('quickView').href+='&stage='+params.get('stage');
   if(window.startStudio&&window.initialAngle>=0)$('quickView').href+='&angle='+window.initialAngle;
   if(window.startStudio&&params.get('doors')==='both')$('quickView').href+='&doors=both';
   if(window.startStudio&&initialCamera>=0)$('quickView').href+='&view='+shotNames[initialCamera];
@@ -141,7 +149,7 @@ if(tour.enabled&&!window.startStudio){
 if(window.startStudio){
   $('loading').dataset.mode='studio';
   document.querySelector('#loading h1').textContent='SHOWROOM';
-  label('loadState','GR GTを読み込んでいます');
+  label('loadState',window.fleet.name+'を読み込んでいます');
 }
 for(const b of document.querySelectorAll('#previewControls button')){
   b.onclick=()=>showView(b.dataset.view);
@@ -162,7 +170,11 @@ function failure(s,software=false){
   $('loading').classList.add('preview');
   $('loading').classList.remove('done');
   label('loadState',s);
-  if(window.startStudio){
+  if(van&&window.startStudio){
+    const dest=new URL($('quickView').href);
+    dest.searchParams.set('preview','1');
+    location.replace(dest);
+  }else if(window.startStudio){
     const forced=software||params.get('gallery')==='1';
     const loading=$('loading');
     $('previewControls').hidden=true;
@@ -311,6 +323,7 @@ window.addEventListener('keydown',e=>{
   if(!e.repeat&&bindings[e.code])command(bindings[e.code]);
   if(!e.repeat&&studio){
     const local={KeyO:24,KeyI:25,KeyU:26};
+    if(van)Object.assign(local,{BracketLeft:32,BracketRight:33,Backslash:34,KeyX:36});
     if(local[e.code])command(local[e.code]);
     if(/^Digit[5-9]$/.test(e.code))command(23,Number(e.code.slice(-1)));
     if(e.code==='Equal'||e.code==='NumpadAdd')command(19,-.16);
@@ -532,7 +545,15 @@ window.dashboard=d=>{
   icon('mode',studio?'drive':'studio');icon('weather',['sun','sunset','cloud'][light]);icon('pauseButton',paused?'play':'pause');
   $('paused').hidden=!paused||studio;
   document.querySelector('nav .quality').textContent=quality?'Ultra':'60 FPS';
-  label('speed',Math.round(d[0]));label('gear',d[1]);label('trans',d[17]?'MT':'AT');
+  label('speed',Math.round(d[0]));
+  if(van){
+    fleetUI.reflect(d);
+    label('gear',d[66]?'B':'D');
+    label('trans',d[64]<-1?'CHG':d[65]?'HEV':'EV');
+    $('trans').classList.toggle('recovery',d[64]<-1);
+    $('trans').classList.toggle('electric',!d[65]&&d[64]>=-1);
+    $('gauge').title='駆動用電池 '+Math.round(d[63]*100)+'%   '+d[64].toFixed(1)+' kW';
+  }else{label('gear',d[1]);label('trans',d[17]?'MT':'AT');}
   label('time',timer(d[3]));label('lap','LAP '+String(d[4]+1).padStart(2,'0'));
   label('best',d[32]?'BEST  '+timer(d[32]):pace?'AUTODRIVE':'');
   document.querySelectorAll('.splits span').forEach((el,i)=>{
@@ -545,7 +566,13 @@ window.dashboard=d=>{
   $('inPit').hidden=!d[36];
   $('inPit').classList.toggle('fast',d[0]>60.05);
   const tickCount=Math.round(d[2]/244);
-  ticks.forEach((node,i)=>node.setAttribute('fill',i<tickCount?(i>26?'#ff2845':'#fafbfc'):'#ffffff55'));
+  if(van){
+    const regen=Math.round(clamp(-d[64]/23)*8);
+    const drive=Math.round(clamp(d[10]*.58+Math.max(0,d[64])*.012+d[2]/29000)*24);
+    ticks.forEach((node,i)=>node.setAttribute('fill',i<8?i>=8-regen?'#53e9bd':'#60dbad4b':
+      i<8+drive?i>26?'#ffd086':d[65]?'#fff':'#83d8ff':'#ffffff55'));
+    $('revStrip').setAttribute('aria-label','回生と駆動出力');
+  }else ticks.forEach((node,i)=>node.setAttribute('fill',i<tickCount?(i>26?'#ff2845':'#fafbfc'):'#ffffff55'));
   const s=Math.floor(d[8]);
   if(points.length){
     const [x,y]=toMap(s,-d[9]),next=points[(s+4)%points.length];
@@ -573,7 +600,7 @@ window.dashboard=d=>{
   }
   toggle('absLabel',d[18]);toggle('tcsLabel',d[19]);toggle('autoLabel',pace);
   label('qualityLabel',quality?'Ultra · 最高画質':'軽量 · 60 FPS');
-  label('lightLabel',studio?stages[backdrop]:weather[light]);label('gearLabel',d[17]?'手動':'自動');
+  label('lightLabel',studio?stages[backdrop]:weather[light]);label('gearLabel',van?(d[66]?'B · 強い減速':'D · 通常'):d[17]?'手動':'自動');
   label('hardware','WebGPU  /  '+canvas.width+' × '+canvas.height+'  /  '+d[37].toFixed(1)+' fps  /  '+(window.displayProfile||'sRGB'));
   window.lastFrame=Array.from(d);
 };
@@ -594,6 +621,11 @@ async function startEngine(){
     }
   }catch{return failure(unavailable);}
   await window.grgtInstall?.control;
+  try{
+    await window.fleet.prepare(Module,loadStep);
+  }catch(e){
+    console.error(e);return failure('車両を準備できませんでした。通信環境とブラウザのバージョンをご確認ください。');
+  }
   if(tour.enabled){
     try{await tour.prepare(Module,loadStep);}catch(e){
       console.error(e);return failure('周遊マップを読み込めませんでした。通信環境とChromeのバージョンをご確認ください。');

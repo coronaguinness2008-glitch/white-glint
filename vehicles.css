@@ -1,0 +1,58 @@
+/* Controls shared by the two WebGPU scenes. */
+#myCar{display:inline-flex;align-items:center;gap:.46rem;min-height:40px;padding-right:.1rem;color:inherit;text-decoration:none;pointer-events:auto}
+#myCar svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.7;opacity:.87}
+#loadFleet{position:absolute;top:var(--safeY);left:var(--safeX);color:white;background:#0d141ecc;border:1px solid #ffffff45;backdrop-filter:blur(12px);z-index:2;font-size:max(12px,.82rem);font-weight:550;text-decoration:none;padding:.76rem 1.06rem;border-radius:2rem;pointer-events:auto}
+#loading[data-mode=studio] #loadFleet{left:auto;right:var(--safeX)}
+#changeCar{background:linear-gradient(105deg,#23354f,#162030)}
+.noah #changeCar b{letter-spacing:.07em}
+.noah .badge{margin:0;transform:none;letter-spacing:.13em;font:650 1.21rem/1.2 Inter,Arial,sans-serif;white-space:nowrap}
+.noah #trans.electric{color:#8bdcff}
+.noah #trans.recovery{color:#66f0bd}
+.noah #trans{font-size:max(.69rem,11px)}
+.noah #soundPhoto{background:linear-gradient(90deg,#080c12,transparent 49%),linear-gradient(transparent 62%,#080c12 97%),url('noah-color-0.webp?v=noah11') right center/contain no-repeat}
+.noah #installLanding::before{background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent),url("noah-speedway.webp?v=noah11") center/cover}
+#vanRail{position:relative;justify-self:start;overflow:visible}
+#vanRail button small{font-size:max(10px,.68rem);font-weight:550;letter-spacing:.025em;color:#91d4ff}
+#vanRail button[aria-expanded=true]{background:#ffffff21}
+#vanRail .vanSheet{position:absolute;left:0;bottom:calc(100% + 9px);width:max(238px,15rem);padding:.62rem;display:grid;gap:.36rem;border-radius:.74rem;background:#0a111cf5;box-shadow:0 5px 25px #04112e36;border:1px solid #ffffff35;max-height:calc(100dvh - 126px);overflow-y:auto;touch-action:pan-y}
+#vanRail #paintSheet{width:max(292px,20rem);max-width:90vw}
+.sheetTitle{display:flex;align-items:center;justify-content:space-between;padding-left:.48rem;font-size:max(.82rem,12px);font-weight:640}
+#vanRail .pair{display:grid;grid-template-columns:1fr 1fr;gap:.36rem}
+#vanRail .vanSheet button{font-size:max(.74rem,12px);padding:.46rem;min-height:38px;background:#ffffff15;touch-action:pan-y}
+#vanRail .sheetTitle button{background:transparent;min-height:32px}
+#vanRail .vanSheet .pair [data-act="24"] svg{transform:scaleX(-1)}
+#vanRail #paintSheet>button{justify-content:start;gap:.63rem}
+#paintSheet>button small{margin-left:auto;letter-spacing:.05em;color:inherit}
+.paintSample{display:inline-block;width:1.14rem;min-width:15px;height:1.14rem;min-height:15px;border-radius:50%;background:linear-gradient(160deg,#fff5 16%,transparent 43%,#0004 75%,#fff4),var(--color);border:1px solid #ffffff68;box-shadow:0 0 0 1px #26344763}
+.noah #loading[data-mode=studio] #cover{object-fit:contain;object-position:center}
+@media(max-width:960px) and (orientation:landscape){
+  #vanDoorSwitch small{display:none}
+  #vanRail #vanDoorSwitch,#vanRail #vanPaintSwitch{font-size:11px;padding:0 .44rem}
+  #vanRail .vanSheet{max-height:calc(100dvh - 78px)}
+  .noah #showroom #details button{padding:0 .41rem}
+}
+@media(max-width:825px) and (orientation:landscape){
+  #vanRail #vanDoorSwitch svg{display:none}
+  #vanRail #vanPaintSwitch .paintSample{width:12px;min-width:12px;height:12px;min-height:12px}
+  #vanRail #vanPaintSwitch{gap:4px}
+  .noah #showroom #details button{padding:0 .37rem}
+}
+@media(max-width:680px),(max-aspect-ratio:10/12){
+  .noah #soundPhoto{background:linear-gradient(transparent 62%,#080c12 98%),url("noah-color-0.webp?v=noah11") center center/contain no-repeat}
+  .noah #installLanding::before{background:linear-gradient(0deg,#090c11,transparent 46%),url("noah-speedway.webp?v=noah11") 52% center/cover}
+  #vanRail .vanSheet{max-height:calc(100dvh - 135px)}
+  #vanRail #vanDoorSwitch,#vanRail #vanPaintSwitch{font-size:11.5px;padding:0 .45rem}
+  #vanRail #vanDoorSwitch small{display:none}
+  .noah #showroom{grid-template-columns:auto auto}
+  .noah #myCar .badge{font-size:1.03rem}
+  .noah #showroom #viewTools span{display:none}
+}
+@media(max-width:380px){
+  #myCar{gap:.15rem}
+  #myCar svg{display:none}
+  .noah #showroom #details button{font-size:10.5px;min-width:30px;padding-inline:3px}
+}
+@media(max-height:360px){
+  #vanRail .vanSheet button{min-height:32px}
+  #vanRail .vanSheet{max-height:calc(100dvh - 100px)}
+}

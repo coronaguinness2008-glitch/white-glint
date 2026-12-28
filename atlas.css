@@ -226,3 +226,9 @@ dialog::backdrop{background:#03090fc7;backdrop-filter:blur(12px)}
   #show{grid-template-rows:minmax(210px,1fr) auto}
 }
 
+/* The vehicle mark links to selection without losing the stop. */
+#garageLink{gap:0;align-items:center}
+#garageLink:after{content:'';width:.43em;height:.43em;margin:0 .42em .23em .66em;transform:rotate(45deg);border-right:1.5px solid;border-bottom:1.5px solid;opacity:.83}
+.noah #garageLink{font:660 17px/1 Inter,Arial,sans-serif;letter-spacing:.135em;transform:none;margin-left:0}
+@media(max-width:430px){.noah #garageLink{font-size:14px}}
+

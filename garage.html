@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b121f">
+<meta name="description" content="トヨタ ノア S-ZとGR GTを内装から楽しむ3Dガレージ。本栖湖・白糸ノ滝や富士スピードウェイをドライブ。">
+<title>FUJI DRIVE · 車種選択</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="mark.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="inter.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="garage.css?v=noah11">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true">
+  <defs>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><circle cx="12" cy="12" r="2.4"/><path d="M3 9.5 9.6 11m4.8 0L21 9.5m-9 5v7"/></symbol>
+    <symbol id="autoplay" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="logo" lang="en">
+      <svg viewBox="0 0 72 34" aria-hidden="true">
+        <circle cx="49" cy="10" r="8" fill="#ed3547" stroke="none"/>
+        <path d="M2 29 16 22 26 14 35 5H42L50 17 58 24 69 29M21 29 33 18 36 20 39 15 49 28M10 32H62" stroke-width="2.7"/>
+      </svg>
+      FUJI DRIVE
+    </div>
+    <nav aria-label="車種選択">
+      <a id="noah" href="garage.html?v=noah11&amp;car=noah" aria-label="トヨタ ノア">NOAH</a>
+      <a id="grgt" href="garage.html?v=noah11&amp;car=grgt" aria-label="GR GT">GR GT</a>
+    </nav>
+    <div class="tools">
+      <a id="audioLink" href="drive.html?sound=1" aria-label="サウンドを試聴" title="サウンドを試聴"><svg><use href="#sound"/></svg><span>サウンド</span></a>
+      <a id="installLink" href="drive.html?install=1" aria-label="インストール" title="インストール"><svg><use href="#down"/></svg></a>
+    </div>
+  </header>
+  <section id="stage" aria-label="車両ギャラリー">
+    <figure id="plate">
+      <img id="hero" fetchpriority="high" alt="" draggable="false">
+    </figure>
+    <div id="model">
+      <span class="brandName">TOYOTA</span>
+      <h1 id="title" lang="en"></h1>
+      <p id="spec"></p>
+    </div>
+    <div id="swatches" hidden>
+      <div id="colors" role="group" aria-label="ボディカラー"></div>
+      <span id="paintName"></span>
+    </div>
+    <button id="prev" aria-label="前の写真"><svg><use href="#next"/></svg></button>
+    <button id="nextPhoto" aria-label="次の写真"><svg><use href="#next"/></svg></button>
+    <button id="focus" aria-label="全画面で見る" title="全画面で見る"><svg><use href="#expand"/></svg></button>
+    <div id="caption" aria-live="polite"><b id="angle"></b><span id="number"></span></div>
+    <button id="close" aria-label="写真を閉じる" hidden><svg><use href="#cross"/></svg></button>
+  </section>
+  <footer>
+    <div id="strip" role="group" aria-label="外装と内装"></div>
+    <div class="actions">
+      <a id="studio" href="drive.html?mode=studio"><svg><use href="#box"/></svg><span>3Dショールーム</span></a>
+      <button id="location" aria-haspopup="dialog" aria-controls="routes"><svg><use href="#pin"/></svg><span id="routeName">本栖湖・白糸ノ滝</span><svg><use href="#next"/></svg></button>
+      <a id="launch" href="drive.html?map=motosu">走行開始<svg><use href="#go"/></svg></a>
+    </div>
+  </footer>
+  <p id="notice" role="status" hidden></p>
+</main>
+<dialog id="routes" aria-labelledby="choose">
+ <div class="dialogHeader"><h2 id="choose">走る場所を選ぶ</h2><button id="back" aria-label="閉じる"><svg><use href="#cross"/></svg></button></div>
+ <div class="ways">
+   <button id="west" aria-pressed="true"><b>本栖湖・白糸ノ滝</b><span>富士山西麓を周遊</span></button>
+   <button id="track" aria-pressed="false"><b>富士スピードウェイ</b><span>レーシングコース</span></button>
+ </div>
+ <div class="trips">
+   <a id="depart" href="motosu.html">周遊マップで出発地点を選ぶ<svg><use href="#next"/></svg></a>
+   <div class="pairs">
+     <button id="seat" aria-pressed="false"><svg><use href="#wheel"/></svg>運転席視点</button>
+     <button id="pilot" aria-pressed="false"><svg><use href="#autoplay"/></svg>自動走行</button>
+   </div>
+   <a id="begin" href="drive.html">走行開始<svg><use href="#go"/></svg></a>
+ </div>
+</dialog>
+<noscript>このギャラリーと走行を楽しむには、JavaScriptを有効にしてください。</noscript>
+<script src="fleet.js?v=noah11"></script>
+<script src="garage.js?v=noah11"></script>
+</body>
+</html>

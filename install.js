@@ -4,7 +4,7 @@
   const release=new URL(document.currentScript.src).searchParams.get('v');
   const landing=new URL(location.href).searchParams.get('install')==='1';
   const tour=new URL(location.href).searchParams.get('map')==='motosu';
-  const include=tour?['motosu']:[];
+  const include=[window.fleet.car,...(tour?['motosu']:[])];
   const standalone=matchMedia('(display-mode: standalone)');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||
     (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -33,7 +33,7 @@
     if(stored||installed||landing)saveButton.hidden=!activeWorker;
   }
   if(landing){
-    document.title='GR GT · インストール';
+    document.title=window.fleet.name+' · インストール';
     id('installActions').append(id('installBox'));
     id('hud').hidden=id('loading').hidden=id('scene').hidden=true;
     id('installLanding').hidden=false;
@@ -89,7 +89,7 @@
     saveButton.hidden=!activeWorker||(!landing&&!installed&&stored);
     saveButton.disabled=stored||saving;
     saveButton.firstElementChild.textContent=stored?'オフライン走行':saving?'走行データを保存中':'走行データを保存';
-    saveStatus.textContent=stored?'保存済み ✓':saving?'…':tour?'約50 MB':'約39 MB';
+    saveStatus.textContent=stored?'保存済み ✓':saving?'…':tour?'約39 MB':'約28 MB';
   }
   async function saveDrive(){
     if(!activeWorker||saving||stored)return;

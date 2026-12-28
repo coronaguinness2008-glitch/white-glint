@@ -483,7 +483,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 #saveStatus{font-size:max(11px,.71rem);color:#cbd2de}
 #installApp.available{background:#f4f7fb;color:#11151d;font-weight:650}
 #installLanding{position:absolute;inset:0;display:flex;align-items:safe center;isolation:isolate;background:#090c11;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=motosu10") 72% 58%/cover no-repeat}
+#installLanding::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a0ffe 0%,#080c13db 32%,#0a0e1644 65%,transparent 91%),url("circuit.webp?v=noah11") 72% 58%/cover no-repeat}
 .installContent{width:min(40vw,29rem);margin-left:max(5vw,var(--safeX));padding:var(--safeY) 0}
 .installIdentity,.playLinks,.playLinks a{display:flex;align-items:center}
 .installIdentity{gap:1.21rem;margin-bottom:1.79rem}
@@ -515,7 +515,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 }
 @media(max-aspect-ratio:6/5){
   #installLanding{align-items:flex-start}
-  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=motosu10") 100% 60%/cover no-repeat}
+  #installLanding::before{height:min(100vw,51vh);background:linear-gradient(0deg,#090c11,transparent 35%),url("circuit.webp?v=noah11") 100% 60%/cover no-repeat}
   .installContent{width:min(88vw,32rem);margin:min(74vw,40vh) auto 0;padding:0 0 var(--safeY)}
   .installIdentity{margin-bottom:1.56rem}
   #installLanding #installHint{font-size:13px}
@@ -559,7 +559,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 
 /* Full-screen sound audition. Stays usable on a phone without WebGPU. */
 #soundLanding{position:absolute;inset:0;isolation:isolate;background:#080c12;overflow:auto;display:flex;align-items:safe center;overscroll-behavior:contain;touch-action:pan-y}
-#soundPhoto{position:fixed;z-index:-1;right:0;top:50%;width:69%;aspect-ratio:16/9;transform:translateY(-50%);background:linear-gradient(90deg,#080c12,transparent 24%),linear-gradient(#080c12,transparent 23%,transparent 74%,#080c12),url("premiere.webp?v=motosu10") center center / 104% auto no-repeat}
+#soundPhoto{position:fixed;z-index:-1;right:0;top:50%;width:69%;aspect-ratio:16/9;transform:translateY(-50%);background:linear-gradient(90deg,#080c12,transparent 24%),linear-gradient(#080c12,transparent 23%,transparent 74%,#080c12),url("premiere.webp?v=noah11") center center / 104% auto no-repeat}
 .soundContent{margin-left:max(5vw,var(--safeX));width:min(31vw,28rem);padding:var(--safeY) 0}
 .soundIdentity{display:flex;align-items:center;gap:1.39rem;letter-spacing:.21em;font-size:max(10px,.71rem);font-weight:660}
 .soundIdentity>div+div{border-left:1px solid #ffffff53;padding:.21rem 0 .21rem 1.32rem;color:#d9dde6}
@@ -593,7 +593,7 @@ body:has(dialog.metering[open]) #hud{visibility:hidden}
 }
 @media(max-aspect-ratio:1/1){
   #soundLanding{align-items:flex-start}
-  #soundPhoto{position:absolute;inset:0 0 auto;width:100%;height:60vw;transform:none;background:linear-gradient(transparent 63%,#080c12 99%),url("premiere.webp?v=motosu10") center center / cover no-repeat}
+  #soundPhoto{position:absolute;inset:0 0 auto;width:100%;height:60vw;transform:none;background:linear-gradient(transparent 63%,#080c12 99%),url("premiere.webp?v=noah11") center center / cover no-repeat}
   .soundContent{margin:min(51vw,68vh) auto 0;width:min(88vw,34rem);padding:0 0 var(--safeY)}
   .soundContent h1{font-size:min(8.22vw,3.17rem);margin:1.77rem 0 .74rem}
   .soundView button{min-height:39px}
