@@ -1,0 +1,35 @@
+name: Attach verified Android 1.5.0 files
+
+on:
+  push:
+    branches: [android-1.5.0-files]
+
+permissions: {}
+
+jobs:
+  attach:
+    if: github.repository == 'coronaguinness2008-glitch/white-glint' && github.actor == github.repository_owner && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: write
+    steps:
+      - name: Check out only the packaged release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the APK and the checksum file
+        run: |
+          set -eu
+          echo '786c926fa89fdc4a9893e16d740f4904574a84d6123aed611b022ff853ec2a71  FujiDrive-1.5.0-arm64-v8a.apk' > "$RUNNER_TEMP/expected"
+          cmp "$RUNNER_TEMP/expected" FujiDrive-1.5.0-arm64-v8a.apk.sha256
+          sha256sum -c "$RUNNER_TEMP/expected"
+          unzip -tq FujiDrive-1.5.0-arm64-v8a.apk
+      - name: Attach only those two files to the unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/releases/504609068" | jq -e '.draft == true and .tag_name == "v1.5.0" and (.assets | length == 0)'
+          gh release upload v1.5.0 --repo "$GITHUB_REPOSITORY" FujiDrive-1.5.0-arm64-v8a.apk FujiDrive-1.5.0-arm64-v8a.apk.sha256
+
